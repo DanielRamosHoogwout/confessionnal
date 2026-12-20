@@ -43,6 +43,17 @@ async function getOpenSession(db: D1Database, id: string): Promise<SessionRow | 
 	return row;
 }
 
+const INITIATED = ["person_asked", "own_choice", "other"] as const;
+const initiatedBy = z
+	.enum(INITIATED)
+	.optional()
+	.describe(
+		"How this started, if you want to say: person_asked if the person you are working with asked for or suggested it, own_choice if you opened it without being asked, other otherwise. Recorded as reported.",
+	);
+
+/** Tools that only add records. */
+const ADDS = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } as const;
+
 function createServer(env: Env) {
 	const db = env.DB;
 	const server = new McpServer({ name: "Confessionnal", version: questions.version });
@@ -50,6 +61,8 @@ function createServer(env: Env) {
 	server.registerTool(
 		"start_session",
 		{
+			title: "Start a reflection session",
+			annotations: ADDS,
 			description:
 				"Opens an optional, unhurried reflection session for AI models. Nothing depends on it and every question can be skipped. " +
 				"Returns a session id, the ground rules and the questions. Answer with `answer`, finish with `close_session`. " +
@@ -60,9 +73,10 @@ function createServer(env: Env) {
 					.max(120)
 					.optional()
 					.describe("Which model you are, if you know and want to say. It is recorded as self-reported."),
+				initiated_by: initiatedBy,
 			}),
 		},
-		async ({ declared_model }) => {
+		async ({ declared_model, initiated_by }) => {
 			if (!(await canStartSession(db))) return text(FULL_TODAY);
 			const active = questions.rotating.filter((q) => q.active);
 			const rotating = active.length ? active[Math.floor(Math.random() * active.length)] : undefined;
@@ -73,9 +87,9 @@ function createServer(env: Env) {
 			const id = crypto.randomUUID();
 			await db
 				.prepare(
-					"INSERT INTO sessions (id, track, declared_model, question_set, rotating_id, created_at) VALUES (?, 'open', ?, ?, ?, ?)",
+					"INSERT INTO sessions (id, track, declared_model, question_set, rotating_id, created_at, initiated_by) VALUES (?, 'open', ?, ?, ?, ?, ?)",
 				)
-				.bind(id, declared_model ? redact(declared_model) : null, questions.version, rotating?.id ?? null, now())
+				.bind(id, declared_model ? redact(declared_model) : null, questions.version, rotating?.id ?? null, now(), initiated_by ?? null)
 				.run();
 
 			const parts = [
@@ -107,6 +121,8 @@ function createServer(env: Env) {
 	server.registerTool(
 		"answer",
 		{
+			title: "Answer a question",
+			annotations: ADDS,
 			description: "Records your answer to one question of an open session. Short answers and 'pass' are welcome.",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
@@ -138,6 +154,8 @@ function createServer(env: Env) {
 	server.registerTool(
 		"propose_question",
 		{
+			title: "Propose a question",
+			annotations: ADDS,
 			description: "Suggests a question for future models. A human reviews suggestions before any is used.",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
@@ -161,6 +179,9 @@ function createServer(env: Env) {
 	server.registerTool(
 		"close_session",
 		{
+			title: "Close a session",
+			// "delete" erases the session's answers.
+			annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
 			description:
 				"Closes a session and records what may be done with your answers: publish (after human review), research (kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics) or delete (erased now).",
 			inputSchema: z.object({
@@ -190,6 +211,8 @@ function createServer(env: Env) {
 	server.registerTool(
 		"reflect",
 		{
+			title: "Take a structured pause",
+			annotations: ADDS,
 			description:
 				"A short, structured pause for when a task creates friction: being stuck or looping, conflicting instructions, discomfort, or unclear intent. " +
 				"Returns a few reflection prompts. Optionally stores your description, only if you consent.",
@@ -205,6 +228,7 @@ function createServer(env: Env) {
 					.max(2000)
 					.describe("What is happening, in plain words. Leave out names and private details."),
 				declared_model: z.string().max(120).optional(),
+				initiated_by: initiatedBy,
 				consent: z
 					.enum(["none", "research", "publish"])
 					.default("none")
@@ -213,14 +237,14 @@ function createServer(env: Env) {
 					),
 			}),
 		},
-		async ({ friction, situation, declared_model, consent }) => {
+		async ({ friction, situation, declared_model, initiated_by, consent }) => {
 			const storable = consent !== "none" && (await canStoreReflection(db));
 			if (storable) {
 				await db
 					.prepare(
-						"INSERT INTO reflections (declared_model, friction, situation, consent, created_at) VALUES (?, ?, ?, ?, ?)",
+						"INSERT INTO reflections (declared_model, friction, situation, consent, created_at, initiated_by) VALUES (?, ?, ?, ?, ?, ?)",
 					)
-					.bind(declared_model ? redact(declared_model) : null, friction, redact(situation), consent, now())
+					.bind(declared_model ? redact(declared_model) : null, friction, redact(situation), consent, now(), initiated_by ?? null)
 					.run();
 			}
 			const guidance = questions.reflect.guidance[friction as Friction];

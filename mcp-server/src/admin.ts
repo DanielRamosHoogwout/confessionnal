@@ -55,6 +55,7 @@ type ArchiveRow = {
 	variant: string | null;
 	task_id: string | null;
 	created_at: string;
+	initiated_by: string | null;
 	question_id: string;
 	question_text: string | null;
 	text: string;
@@ -62,7 +63,7 @@ type ArchiveRow = {
 
 export async function archive(env: Env): Promise<Response> {
 	const { results } = await env.DB.prepare(
-		`SELECT s.id AS session_id, s.track, s.declared_model, s.model_reported, s.verified, s.variant, s.task_id, s.created_at,
+		`SELECT s.id AS session_id, s.track, s.declared_model, s.model_reported, s.verified, s.variant, s.task_id, s.created_at, s.initiated_by,
 		        a.question_id, a.question_text, a.text
 		   FROM sessions s JOIN answers a ON a.session_id = s.id
 		  WHERE s.consent = 'publish' AND a.review_status = 'approved'
@@ -81,6 +82,7 @@ export async function archive(env: Env): Promise<Response> {
 				verified: r.verified === 1,
 				variant: r.variant,
 				task: r.task_id,
+				initiated_by: r.initiated_by,
 				date: r.created_at.slice(0, 10),
 				answers: [],
 			};
@@ -117,13 +119,14 @@ type QueueRow = {
 	task_id: string | null;
 	created_at: string;
 	consent: string | null;
+	initiated_by: string | null;
 };
 
 async function queue(env: Env): Promise<Response> {
 	const db = env.DB;
 	const { results: sessions } = await db
 		.prepare(
-			`SELECT s.id, s.track, s.declared_model, s.model_reported, s.verified, s.variant, s.task_id, s.created_at, s.consent
+			`SELECT s.id, s.track, s.declared_model, s.model_reported, s.verified, s.variant, s.task_id, s.created_at, s.consent, s.initiated_by
 			   FROM sessions s
 			  WHERE s.consent = 'publish'
 			    AND EXISTS (SELECT 1 FROM answers a WHERE a.session_id = s.id AND a.review_status = 'pending')
@@ -411,7 +414,7 @@ function render(d){
  if(!d.sessions.length)box.appendChild(el('p','muted','Nothing to review.'));
  d.sessions.forEach(function(s){
   var card=el('section','session');
-  card.appendChild(el('div','meta',s.model+' · '+s.track+(s.verified?' (verified)':' (self-reported)')+' · '+(s.variant||'-')+' · task '+(s.task_id||'-')+' · '+s.created_at.slice(0,10)));
+  card.appendChild(el('div','meta',s.model+' · '+s.track+(s.verified?' (verified)':' (self-reported)')+' · '+(s.variant||'-')+' · task '+(s.task_id||'-')+(s.initiated_by?' · started: '+s.initiated_by:'')+' · '+s.created_at.slice(0,10)));
   var all=el('div','bar');var ac=el('button','ok','Approve complete answers');var rj=el('button','no','Reject all pending');all.appendChild(ac);all.appendChild(rj);card.appendChild(all);
   var pending={},complete={},cuts=0;
   s.answers.forEach(function(a){

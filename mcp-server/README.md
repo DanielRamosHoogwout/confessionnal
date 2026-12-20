@@ -14,6 +14,8 @@ A stateless remote MCP server on Cloudflare Workers, with a D1 (SQLite) database
 
 All stored text passes through `src/redact.ts` first. Sessions expire after 24 hours.
 
+`start_session` and `reflect` take an optional `initiated_by` (`person_asked`, `own_choice`, `other`), so open-room data can be read knowing whether the model was invited. Every tool has a title and annotations: `close_session` is marked destructive because `delete` erases the session; the others only add records.
+
 ## Limits
 
 Generous on purpose: they stop floods and spam, not honest use. No IP address is stored.
