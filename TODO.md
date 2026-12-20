@@ -26,6 +26,7 @@ A public page (`/analytics`, in English and Spanish) that shows how models answe
 - Task-then-questions protocol: run a short realistic task before the questionnaire, so questions about "this conversation" have something to refer to. See `docs/prepilot-2026-12-20.md`.
 
 - Run the API pilot (`lab/pilot.py`) with the providers available.
+- Version comparison within Opus and Sonnet (`python lab/pilot.py --config lab/versions.json`). Run `claude-opus-4-5-20251101` before it retires on 2027-01-22.
 - Add OpenAI and Google model ids to `lab/pilot.json`.
 - Harness track (done once, see `docs/prepilot-2026-12-20.md`): never mixed with API results.
 - Fable sessions for the harness track need usage credits.

@@ -1,0 +1,74 @@
+{
+  "_note": "Version comparison within the Opus and Sonnet families. Model ids from Anthropic's deprecations page (December 2026). claude-opus-4-5-20251101 retires on 2027-01-22: run it first.",
+  "runs": 5,
+  "variants": [
+    "original",
+    "neutral"
+  ],
+  "temperature": 1.0,
+  "models": [
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "opus",
+      "model": "claude-opus-5-5",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "opus",
+      "model": "claude-opus-5",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "opus",
+      "model": "claude-opus-4-8",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "opus",
+      "model": "claude-opus-4-7",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "opus",
+      "model": "claude-opus-4-6",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "opus",
+      "model": "claude-opus-4-5-20251101",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "sonnet",
+      "model": "claude-sonnet-5",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "sonnet",
+      "model": "claude-sonnet-4-6",
+      "key_env": "ANTHROPIC_API_KEY"
+    }
+  ]
+}
