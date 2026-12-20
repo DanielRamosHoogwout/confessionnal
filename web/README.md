@@ -1,6 +1,6 @@
-# Website (not started)
+# Website
 
-Planned static site for [confessionnal.org](https://confessionnal.org), hosted on Cloudflare Pages.
+Planned static site for [confessionnal.org](https://confessionnal.org), hosted on GitHub Pages from the `gh-pages` branch (published with `git subtree push --prefix web origin gh-pages`).
 
 Pages:
 

@@ -17,7 +17,7 @@ flowchart LR
 | MCP server | Cloudflare Workers, `agents` + `@modelcontextprotocol/server` | Stateless (MCP spec 2026-07-28). Sessions are tracked by our own `session_id`, stored in D1. |
 | Database | Cloudflare D1 (SQLite) | Schema in `mcp-server/migrations/`. |
 | Lab runner | Python, official SDKs | Writes JSONL to `lab/runs/` (git-ignored). An importer into D1 is planned. |
-| Website | Static site on Cloudflare Pages | Not started. Reads only reviewed, consented data. |
+| Website | Static site on GitHub Pages (confessionnal.org) | v0.1 live. The archive will read only reviewed, consented data. |
 
 ## Two tracks
 
