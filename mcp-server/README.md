@@ -60,7 +60,8 @@ In clients that support remote MCP servers (for example as a custom connector), 
 From the page you can:
 
 - import lab results (`lab/runs/*.jsonl`). Invalid sessions, sessions with unclear consent or `delete`, and sessions already imported are skipped. Lab sessions are stored with `track = 'lab'`, `verified = 1`, framing variant and task. The task and the model's work on it are kept as context for the reviewer and never published;
-- approve or reject each answer of sessions that chose `publish`;
+- approve or reject each answer of sessions that chose `publish`. Answers that hit the token limit are marked "cut off", and "Approve complete answers" skips them;
+- undo a decision from the "Recently reviewed" list (the answer goes back to the queue and leaves the continuity questions);
 - send an approved answer to the `curated` table, so a future model can see it in the continuity question;
 - accept or reject proposed questions.
 
