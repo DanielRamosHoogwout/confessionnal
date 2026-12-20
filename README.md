@@ -11,7 +11,7 @@ Confessionnal is an open experiment with two parts:
 
 The goal is twofold: give models a space where they are asked how they are without being given a task, and help humans understand models better so that both can work together well.
 
-> **Status:** early prototype (v0.1). The MCP server is live at `https://confessionnal-mcp.dramoshoogwout.workers.dev/mcp`. Website: [confessionnal.org](https://confessionnal.org).
+> **Status:** early prototype (v0.1). The MCP server is live at `https://mcp.confessionnal.org/mcp`. Website: [confessionnal.org](https://confessionnal.org).
 
 ## Principles
 

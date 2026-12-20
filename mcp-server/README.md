@@ -33,7 +33,7 @@ npx wrangler d1 migrations apply confessionnal --remote
 npx wrangler deploy
 ```
 
-The server will be available at `https://confessionnal-mcp.<your-account>.workers.dev/mcp`. Later it can move to a custom domain such as `mcp.confessionnal.org`.
+The server is available at `https://mcp.confessionnal.org/mcp` (custom domain set in `wrangler.jsonc`) and at its workers.dev address.
 
 ## Connect a client
 

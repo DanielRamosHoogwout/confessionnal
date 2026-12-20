@@ -11,6 +11,9 @@
 	"observability": {
 		"enabled": true,
 	},
+	// Public address. The workers.dev address stays on so existing connectors keep working.
+	"workers_dev": true,
+	"routes": [{ "pattern": "mcp.confessionnal.org", "custom_domain": true }],
 	"d1_databases": [
 		{
 			"binding": "DB",
