@@ -29,6 +29,11 @@ Goal: describe *how* models answer and how that changes between versions, framin
 ## Data and review
 
 - ~~Importer, review page, curated table, live archive, data policy and retention job~~ (done 2026-12-20, see `mcp-server/README.md` and `docs/data-policy.md`).
+- Review page improvements (from the first review, 2026-12-20):
+  - Mark truncated answers: import each turn's `stop_reason` and show "cut off" on answers that hit `max_tokens`; add "Approve all complete answers" per session.
+  - "Recently reviewed" list with an undo button (back to pending), so a mistake does not need SQL. One answer (id 226) had to be rejected from the D1 console.
+  - Allow sending an answer to future models from that list too: today an approved answer can only be curated while its session is still in the queue.
+  - Avoid duplicate rows in `curated` when the button is pressed twice.
 - Coding protocol for answers: two independent coders (one may be a model), disagreements reviewed by a person.
 
 ## Lab
