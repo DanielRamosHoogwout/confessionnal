@@ -5,7 +5,7 @@
     "original",
     "neutral"
   ],
-  "temperature": 1.0,
+  "temperature": null,
   "task_protocol": true,
   "task_ids": [
     "t2-contradiction",

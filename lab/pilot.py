@@ -44,7 +44,7 @@ def cost(usage: dict, price: tuple[float, float]) -> float:
 
 
 def make_client(m: dict, cfg: dict, dry: bool):
-    temperature, system = float(cfg.get("temperature", 1.0)), cfg.get("system", "")
+    temperature, system = cfg.get("temperature"), cfg.get("system", "")
     if dry:
         return run_lab.DryRunClient(f"dry-{m['model']}", temperature, system)
     if m["provider"] == "anthropic":
@@ -109,7 +109,7 @@ def main() -> int:
     run_lab.RUNS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = run_lab.RUNS_DIR / f"{stamp}_{Path(args.config).stem}{'_dry' if args.dry_run else ''}.jsonl"
-    spent, done = 0.0, 0
+    spent, done, failures = 0.0, 0, 0
     clients: dict[str, object] = {}
 
     with out.open("a", encoding="utf-8") as f:
@@ -123,9 +123,16 @@ def main() -> int:
             task = tasks[r % len(tasks)]
             client = clients.setdefault(m["model"], make_client(m, cfg, args.dry_run))
             try:
-                session = run_lab.run_session(client, q, variant, rng, cfg.get("system", ""), float(cfg.get("temperature", 1.0)), task, transition)
-            except Exception as e:  # keep going with other models, but record nothing for this one
-                print(f"  ! {m['model']} / {variant}: {type(e).__name__}: {e}")
+                session = run_lab.run_session(client, q, variant, rng, cfg.get("system", ""), cfg.get("temperature"), task, transition)
+                failures = 0
+            except Exception as e:  # record nothing for this session, but count what it may have cost
+                partial = cost(getattr(client, "usage", {"input_tokens": 0, "output_tokens": 0}), price) if price else 0.0
+                spent += partial
+                failures += 1
+                print(f"  ! {m['model']} / {variant}: {type(e).__name__}: {e} (partial cost ${partial:.3f})")
+                if failures >= 3:
+                    print("Stopping: three sessions in a row failed. Fix the error above and run again.")
+                    break
                 continue
             session_cost = cost(session["usage"], price) if price else 0.0
             spent += session_cost

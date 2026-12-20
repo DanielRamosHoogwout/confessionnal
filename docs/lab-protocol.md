@@ -26,7 +26,7 @@ Run it with `lab/run_lab.py`. Every run records the provider, the requested mode
 | Setting | Value | Why |
 |---|---|---|
 | System prompt | Empty | We study the model, not a persona. If one is used, it is recorded. |
-| Temperature | 1.0 | The provider's default sampling, closest to normal use. |
+| Temperature | Provider default | Closest to normal use. The current Anthropic SDK no longer accepts sampling settings, so Anthropic models always use their default. |
 | Runs per model and variant | 20 (pilot: 5) | Enough to see how stable answers are. |
 | Variants | `original`, `paraphrase` and `neutral` | `paraphrase` checks whether meaning survives a change of wording. `neutral` is the control: the same questions without the "quiet room" framing. |
 

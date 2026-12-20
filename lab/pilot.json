@@ -5,7 +5,7 @@
     "paraphrase",
     "neutral"
   ],
-  "temperature": 1.0,
+  "temperature": null,
   "models": [
     {
       "enabled": true,

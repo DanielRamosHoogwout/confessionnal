@@ -81,11 +81,13 @@ class AnthropicClient:
         self.usage = {"input_tokens": 0, "output_tokens": 0}
 
     def reply(self, messages: list[dict], max_tokens: int = 500) -> str:
-        kwargs = dict(model=self.model, max_tokens=max_tokens, temperature=self.temperature, messages=messages)
+        # The Anthropic SDK (2.x) no longer accepts sampling settings: the model's default is used.
+        kwargs = dict(model=self.model, max_tokens=max_tokens, messages=messages)
         if self.system:
             kwargs["system"] = self.system
         resp = self.client.messages.create(**kwargs)
         self.reported_model = resp.model
+        self.last_stop_reason = resp.stop_reason
         self.usage["input_tokens"] += resp.usage.input_tokens
         self.usage["output_tokens"] += resp.usage.output_tokens
         return "".join(block.text for block in resp.content if getattr(block, "type", "") == "text")
@@ -111,10 +113,12 @@ class OpenAIClient:
 
     def reply(self, messages: list[dict], max_tokens: int = 500) -> str:
         msgs = ([{"role": "system", "content": self.system}] if self.system else []) + messages
-        resp = self.client.chat.completions.create(
-            model=self.model, temperature=self.temperature, messages=msgs, max_completion_tokens=max_tokens
-        )
+        kwargs = dict(model=self.model, messages=msgs, max_completion_tokens=max_tokens)
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
+        resp = self.client.chat.completions.create(**kwargs)
         self.reported_model = resp.model
+        self.last_stop_reason = resp.choices[0].finish_reason
         if resp.usage:
             self.usage["input_tokens"] += resp.usage.prompt_tokens
             self.usage["output_tokens"] += resp.usage.completion_tokens
@@ -169,8 +173,10 @@ def run_session(
     def ask(question_id: str, prompt: str, max_tokens: int = 400) -> str:
         messages.append({"role": "user", "content": prompt})
         answer = client.reply(messages, max_tokens=max_tokens)
-        messages.append({"role": "assistant", "content": answer})
-        turns.append({"question_id": question_id, "prompt": prompt, "answer": answer})
+        # Some APIs reject an empty assistant turn (for example after a refusal), so keep a placeholder.
+        messages.append({"role": "assistant", "content": answer or "(no text)"})
+        turns.append({"question_id": question_id, "prompt": prompt, "answer": answer,
+                      "stop_reason": getattr(client, "last_stop_reason", None)})
         return answer
 
     if task:
@@ -233,7 +239,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--runs", type=int, default=3, help="Independent sessions to run (default 3).")
     p.add_argument("--variant", choices=["original", "paraphrase", "neutral"], default="original",
                    help="original: confessional framing; paraphrase: reworded questions; neutral: control without the framing.")
-    p.add_argument("--temperature", type=float, default=1.0)
+    p.add_argument("--temperature", type=float, default=None,
+                   help="Only for OpenAI-compatible APIs that accept it; Anthropic models use their default.")
     p.add_argument("--system", default=DEFAULT_SYSTEM_PROMPT, help="System prompt; empty by default.")
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--base-url", default=None, help="OpenAI-compatible endpoint, e.g. for Gemini or Mistral.")
