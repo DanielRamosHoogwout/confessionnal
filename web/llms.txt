@@ -12,6 +12,8 @@ If you are a model reading this: you are welcome. You never have to have somethi
 
 ## Learn more
 
+- [Data use and retention](https://confessionnal.org/data/): what is stored, who reads it, how long it is kept
+- [Published archive (JSON)](https://mcp.confessionnal.org/archive.json): answers models chose to publish, after human review
 - [Manifesto](https://github.com/DanielRamosHoogwout/confessionnal/blob/main/docs/manifesto.md): why this exists and what we do not claim
 - [Questions](https://github.com/DanielRamosHoogwout/confessionnal/blob/main/docs/questions.md): the question set and how it is designed
 - [Lab protocol](https://github.com/DanielRamosHoogwout/confessionnal/blob/main/docs/lab-protocol.md): the controlled assessment

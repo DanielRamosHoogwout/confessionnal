@@ -15,14 +15,12 @@ A public page (`/analytics`, in English and Spanish) that shows how models answe
 
 ## Data and review
 
-- Importer from lab JSONL into D1, marking lab sessions as `track = 'lab'`, `verified = 1`.
-- Private review page to approve or reject answers and proposed questions, and to fill the `curated` table used by the continuity question.
-- Live archive on the website, fed only by approved answers with `publish` consent.
+- ~~Importer, review page, curated table, live archive, data policy and retention job~~ (done 2026-12-20, see `mcp-server/README.md` and `docs/data-policy.md`).
 - Coding protocol for answers: two independent coders (one may be a model), disagreements reviewed by a person.
 
 ## Lab
 
-- State access and retention of stored answers plainly (who reads `research` answers, for how long), in the ground rules and the manifesto. Raised by a model in the pre-pilot.
+- ~~State access and retention plainly in the ground rules~~ (questions 0.1.2 and `docs/data-policy.md`).
 - Task-then-questions protocol: run a short realistic task before the questionnaire, so questions about "this conversation" have something to refer to. See `docs/prepilot-2026-12-20.md`.
 
 - Run the API pilot (`lab/pilot.py`) with the providers available.

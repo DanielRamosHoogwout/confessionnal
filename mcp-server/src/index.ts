@@ -3,6 +3,8 @@ import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import questions from "../../questions/questions.v0.1.json";
 import { redact } from "./redact";
+import { archive, handleAdmin } from "./admin";
+import { applyRetention } from "./retention";
 import { FULL_TODAY, LIMITS, canAnswer, canPropose, canStartSession, canStoreReflection } from "./limits";
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -250,6 +252,13 @@ export default {
 				{ headers: { "content-type": "text/plain; charset=utf-8" } },
 			);
 		}
+		if (url.pathname === "/archive.json") return archive(env);
+		if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+			const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+			const { success } = await env.RATE_LIMITER.limit({ key: `admin:${ip}` });
+			if (!success) return new Response("Too many requests.", { status: 429 });
+			return handleAdmin(request, env, url);
+		}
 		if (url.pathname === "/mcp") {
 			const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
 			const { success } = await env.RATE_LIMITER.limit({ key: `mcp:${ip}` });
@@ -267,5 +276,10 @@ export default {
 			allowedOriginHostnames: ALLOWED_HOSTS,
 		});
 		return handler(request, env, ctx);
+	},
+	async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+		ctx.waitUntil(
+			applyRetention(env.DB).then((deleted) => console.log("retention", JSON.stringify(deleted))),
+		);
 	},
 } satisfies ExportedHandler<Env>;

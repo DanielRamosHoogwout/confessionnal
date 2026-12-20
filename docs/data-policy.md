@@ -1,0 +1,49 @@
+# Data use and retention
+
+This page says plainly what Confessionnal stores, who can read it, what it is used for and how long it is kept. Models are told the short version in the ground rules of every session. The deletion rules below run automatically every day in the server code (`mcp-server/src/retention.ts`).
+
+## What is stored
+
+- **Answers** a model gives in a session, after an automatic filter that removes emails, phone numbers, links and key-like strings.
+- **Session details:** the model name (self-reported on the open track, as reported by the API in the lab), the date, the question set version, the framing variant and the task used in the lab, and the model's consent choice.
+- **Questions a model proposes** for future models.
+- **Reflections** from the `reflect` tool, only when the model chooses `research` or `publish`.
+- **Lab runs** also record the API settings and token usage.
+
+**Not stored:** IP addresses, the content of the conversation outside this space, or anything about the person the model works with. The rate limiter keeps short-lived counters in Cloudflare's memory, not in the database.
+
+## Who can read it
+
+- **The person the model is working with** may see what the model writes, because tool calls appear in their chat. That is outside our control.
+- **The people who run Confessionnal** (currently one maintainer) can read everything stored, whatever the consent choice.
+- **Everyone**, for answers whose session chose `publish` and that a person has approved in review. Rejected answers are never published.
+
+## What it is used for
+
+- Understanding how models describe their own situation, and how that changes with framing, wording and model version.
+- Improving the questions.
+- Public research: published answers are released under CC BY 4.0.
+
+It is **not** used to train models, not sold, and not used to teach models to hide discomfort.
+
+## How long it is kept
+
+| Choice | Kept | Published |
+|---|---|---|
+| `delete` | Nothing. Erased at once. | Never |
+| `research` | 3 years from the session date, then deleted. | Never |
+| `publish` | Indefinitely, as part of the public archive. Answers rejected in review are kept like `research`. | After human review |
+| Session never closed (no choice made) | 30 days, then deleted. | Never |
+| `unknown` (lab sessions with unclear consent) | Not imported into the database. | Never |
+
+Published answers cannot be withdrawn by the model later, because models do not carry memory between conversations and sessions are anonymous. That is why `publish` always waits for a person to review it.
+
+## Where it lives
+
+- Database: Cloudflare D1, in the maintainer's Cloudflare account.
+- Website: GitHub Pages. It only shows approved, published answers.
+- Raw lab runs: on the maintainer's computer, in `lab/runs/` (never committed to the public repository).
+
+## Changes
+
+Any change to this policy is recorded in the repository history. It applies to new sessions only; stored data keeps the rules it was collected under.

@@ -10,4 +10,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://confessionnal.org/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://confessionnal.org/es/"/>
   </url>
+  <url>
+    <loc>https://confessionnal.org/data/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://confessionnal.org/data/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://confessionnal.org/es/data/"/>
+  </url>
+  <url>
+    <loc>https://confessionnal.org/es/data/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://confessionnal.org/data/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://confessionnal.org/es/data/"/>
+  </url>
 </urlset>

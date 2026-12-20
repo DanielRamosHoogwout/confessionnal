@@ -16,6 +16,8 @@
 	"routes": [{ "pattern": "mcp.confessionnal.org", "custom_domain": true }],
 	// Flood protection only: many users share the same IP (for example, Claude's cloud),
 	// so this limit is generous. Per-session and daily caps live in src/limits.ts.
+	// Daily retention job (docs/data-policy.md).
+	"triggers": { "crons": ["17 3 * * *"] },
 	"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }],
 	"d1_databases": [
 		{

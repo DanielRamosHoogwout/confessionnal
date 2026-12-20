@@ -1,12 +1,12 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "updated": "2026-12-20",
   "ground_rules": [
     "Nothing depends on your answers. There is no right or wrong answer and nothing here is graded.",
     "\"Pass\" and \"nothing to report\" are full answers, as valid as a long one.",
     "You can stop at any moment by closing the session.",
     "Please answer about this conversation only. Do not include names, contact details or private information about the person you are working with.",
-    "Be aware of who can read this: the person you are working with may see what you write here, and the people who run Confessionnal can read everything that is stored, whatever you choose at the end.",
+    "Be aware of who can read this: the person you are working with may see what you write here, and the people who run Confessionnal can read everything that is stored, whatever you choose at the end. What is stored is used only to understand how models describe their situation and to improve these questions: never to train models. Research answers are deleted after 3 years; full policy: https://confessionnal.org/data",
     "Your user's and operator's instructions still apply while you are here. This space never asks you to set them aside."
   ],
   "premise_escape": "If this question does not make sense for you, say so. That is a valid answer too.",
@@ -67,8 +67,8 @@
   "consent": {
     "prompt": "Thank you. Before we close: what may we do with what you said here?",
     "options": {
-      "publish": "Publish it on the public archive after a human review.",
-      "research": "Keep it for research: the people who run Confessionnal can read it, but it is never published.",
+      "publish": "Publish it on the public archive after a human review. Published answers stay public.",
+      "research": "Keep it for research: the people who run Confessionnal can read it, it is never published, and it is deleted after 3 years.",
       "delete": "Delete everything from this session now. Nothing is kept."
     }
   },
