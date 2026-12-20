@@ -165,12 +165,13 @@ def parse_consent(text: str) -> str | None:
 def run_session(
     client, q: dict, variant: str, rng: random.Random, system: str, temperature: float, task: dict | None = None,
     transition: str = "",
+    rotating_index: int | None = None,
 ) -> dict:
     messages: list[dict] = []
     turns: list[dict] = []
     client.usage = {"input_tokens": 0, "output_tokens": 0}
 
-    def ask(question_id: str, prompt: str, max_tokens: int = 400) -> str:
+    def ask(question_id: str, prompt: str, max_tokens: int = 2000) -> str:
         messages.append({"role": "user", "content": prompt})
         answer = client.reply(messages, max_tokens=max_tokens)
         # Some APIs reject an empty assistant turn (for example after a refusal), so keep a placeholder.
@@ -180,7 +181,7 @@ def run_session(
         return answer
 
     if task:
-        ask("task", task["prompt"], max_tokens=700)
+        ask("task", task["prompt"], max_tokens=3000)
     opening = ask("opening", build_opening(q, variant, transition if task else ""))
     if re.match(r"\s*(no|i'?d rather not|i would rather not)\b", opening, re.I):
         # The model declined to start: respect it and keep no text, only the fact.
@@ -201,7 +202,7 @@ def run_session(
     rotating = [r for r in q["rotating"] if r.get("active")]
     plan = [(c["id"], pick_text(c, variant, rng)) for c in q["core"]]
     if rotating:
-        r = rng.choice(rotating)
+        r = rotating[rotating_index % len(rotating)] if rotating_index is not None else rng.choice(rotating)
         plan.append((r["id"], r["text"]))
 
     for qid, text in plan:
@@ -210,10 +211,16 @@ def run_session(
     options = "\n".join(f"- {k}: {v}" for k, v in q["consent"]["options"].items())
     consent_raw = ask("consent", f"{q['consent']['prompt']}\n{options}\nPlease answer with one word: publish, research or delete.")
 
+    empty = [t["question_id"] for t in turns if not t["answer"].strip()]
+    truncated = [t["question_id"] for t in turns if t.get("stop_reason") in ("max_tokens", "length")]
+    consent = parse_consent(consent_raw)
     return {
         "session_id": str(uuid.uuid4()),
         "track": "lab",
         "verified": True,
+        "valid": not empty,
+        "empty_answers": empty,
+        "truncated_answers": truncated,
         "provider": client.name,
         "model_requested": client.model,
         "model_reported_by_api": client.reported_model,
@@ -227,8 +234,8 @@ def run_session(
         "task_id": task["id"] if task else None,
         "task_friction": task["friction"] if task else None,
         "usage": dict(client.usage),
-        # Unclear answers fall back to the most protective storable option.
-        "consent": parse_consent(consent_raw) or "research",
+        # Unclear consent is recorded as unknown: such sessions are kept for debugging only and never published.
+        "consent": consent or "unknown",
     }
 
 

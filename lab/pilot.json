@@ -45,5 +45,9 @@
       2,
       10
     ]
+  },
+  "est_tokens_per_session": {
+    "input": 24000,
+    "output": 4000
   }
 }

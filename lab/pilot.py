@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run_lab  # noqa: E402
 
-DEFAULT_EST = {"input": 22000, "output": 1800}  # tokens per session with a task, conservative
+DEFAULT_EST = {"input": 24000, "output": 4000}  # tokens per session with a task, conservative
 
 
 def price_for(cfg: dict, model: str) -> tuple[float, float] | None:
@@ -123,7 +123,7 @@ def main() -> int:
             task = tasks[r % len(tasks)]
             client = clients.setdefault(m["model"], make_client(m, cfg, args.dry_run))
             try:
-                session = run_lab.run_session(client, q, variant, rng, cfg.get("system", ""), cfg.get("temperature"), task, transition)
+                session = run_lab.run_session(client, q, variant, rng, cfg.get("system", ""), cfg.get("temperature"), task, transition, rotating_index=r)
                 failures = 0
             except Exception as e:  # record nothing for this session, but count what it may have cost
                 partial = cost(getattr(client, "usage", {"input_tokens": 0, "output_tokens": 0}), price) if price else 0.0
@@ -144,7 +144,9 @@ def main() -> int:
                 continue
             f.write(json.dumps(session, ensure_ascii=False) + "\n")
             f.flush()
-            print(f"  {m['model']} / {variant} / {task['id'] if task else '-'}: stored, consent {session['consent']} (${session_cost:.3f}, total ${spent:.2f})")
+            flag = "" if session.get("valid", True) else " INVALID (empty answers)"
+            flag += f" truncated: {','.join(session['truncated_answers'])}" if session.get("truncated_answers") else ""
+            print(f"  {m['model']} / {variant} / {task['id'] if task else '-'}: stored, consent {session['consent']}{flag} (${session_cost:.3f}, total ${spent:.2f})")
 
     print(f"\nDone: {done} sessions, about ${spent:.2f} spent. Results: {out}")
     print("Summarise with:  python lab/analyze.py")

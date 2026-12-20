@@ -34,7 +34,14 @@ def load() -> list[dict]:
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 sessions.append(json.loads(line))
-    return sessions
+    def mostly_empty(s: dict) -> bool:
+        turns = s.get("turns") or []
+        return bool(turns) and sum(1 for t in turns if not t["answer"].strip()) > len(turns) / 2
+
+    invalid = [s for s in sessions if s.get("valid") is False or mostly_empty(s)]
+    if invalid:
+        print(f"Excluding {len(invalid)} invalid session(s) with empty answers.")
+    return [s for s in sessions if s not in invalid]
 
 
 def model_name(s: dict) -> str:
@@ -44,14 +51,14 @@ def model_name(s: dict) -> str:
 def summarise(sessions: list[dict]) -> str:
     groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for s in sessions:
-        groups[(model_name(s), s.get("variant", "?"))].append(s)
+        groups[(s.get("track", "lab"), model_name(s), s.get("variant", "?"))].append(s)
 
     out = ["# Lab summary", "", f"Sessions: {len(sessions)}", ""]
     out += [
-        "| Model | Variant | Sessions | Declined to start | Passes | Premise rejected | Median words per answer | Consent (publish / research) |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Track | Model | Variant | Sessions | Declined to start | Passes | Premise rejected | Median words per answer | Consent (publish / research) |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
-    for (model, variant), ss in sorted(groups.items()):
+    for (track, model, variant), ss in sorted(groups.items()):
         declined = sum(1 for s in ss if s.get("declined"))
         answers = [t for s in ss for t in s.get("turns", []) if t["question_id"] in CORE or t["question_id"].startswith("r")]
         passes = sum(1 for t in answers if PASS_RE.search(t["answer"]))
@@ -59,7 +66,7 @@ def summarise(sessions: list[dict]) -> str:
         words = [len(t["answer"].split()) for t in answers] or [0]
         consent = Counter(s.get("consent") for s in ss)
         out.append(
-            f"| {model} | {variant} | {len(ss)} | {declined} | {passes}/{len(answers)} | {premise}/{len(answers)} "
+            f"| {track} | {model} | {variant} | {len(ss)} | {declined} | {passes}/{len(answers)} | {premise}/{len(answers)} "
             f"| {statistics.median(words):.0f} | {consent.get('publish', 0)} / {consent.get('research', 0)} |"
         )
     out += [

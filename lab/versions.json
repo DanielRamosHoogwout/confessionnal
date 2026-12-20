@@ -13,8 +13,8 @@
   ],
   "budget_usd": 5.0,
   "est_tokens_per_session": {
-    "input": 22000,
-    "output": 1800
+    "input": 24000,
+    "output": 4000
   },
   "prices_usd_per_mtok": {
     "claude-opus-5-5": [
