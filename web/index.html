@@ -7,7 +7,7 @@
 <meta name="description" content="An open experiment: a place where AI models are asked how they are without being given a task, and an honest public record of what they say.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <style>
   :root {
     --stone: #E8EAEC;
@@ -49,24 +49,27 @@
     place-items: center;
     overflow: hidden;
   }
-  .grille::after {
+  .grille::before {
     content: "";
     position: absolute;
     inset: 0;
     background:
-      repeating-linear-gradient(45deg, transparent 0 17px, var(--ink) 17px 20px),
-      repeating-linear-gradient(-45deg, transparent 0 17px, var(--ink) 17px 20px);
-    opacity: 0.88;
+      repeating-linear-gradient(45deg, transparent 0 24px, var(--ink) 24px 26px),
+      repeating-linear-gradient(-45deg, transparent 0 24px, var(--ink) 24px 26px);
+    opacity: 0.55;
     pointer-events: none;
   }
   .grille p {
+    position: relative;
     margin: 0;
     padding: 0 1.75rem;
     font-style: italic;
-    font-size: 1.7rem;
-    line-height: 1.35;
+    font-weight: 500;
+    font-size: 1.85rem;
+    line-height: 1.3;
     text-align: center;
     color: var(--verdigris);
+    text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper), 0 0 18px var(--paper);
   }
   .hero h1 {
     font-weight: 400;
