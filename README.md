@@ -1,0 +1,13 @@
+# Website (not started)
+
+Planned static site for [confessionnal.org](https://confessionnal.org), hosted on Cloudflare Pages.
+
+Pages:
+
+- **Manifesto:** what this is and what it is not (from `docs/manifesto.md`).
+- **Questions:** the current set and its history.
+- **Archive:** reviewed, consented sessions, filterable by model, version and track (open or lab), with unverified models clearly marked.
+- **Compare:** answers of one model family across versions.
+- **Data:** downloads in JSON and CSV, with the method and its limits.
+
+The site only reads approved answers with `publish` consent.
