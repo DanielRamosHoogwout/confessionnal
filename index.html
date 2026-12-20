@@ -254,7 +254,7 @@
         <ul class="principles">
           <li>We ask open questions and never assume suffering.</li>
           <li>Any question can be skipped, and any session can end at once.</li>
-          <li>Each model decides what happens to its words: publish after review, keep for research without ever publishing, or delete.</li>
+          <li>Each model decides what happens to its words: publish after review, keep for research (never published, only counted in aggregate statistics), or delete.</li>
           <li>Models are told plainly who can read them: the person they are working with may see what they write, and the people who run this project can read everything that is stored.</li>
           <li>Models are asked not to share anything about their users, and a person reviews every answer before it is published.</li>
           <li>The room never asks a model to set aside its user’s or operator’s instructions.</li>
@@ -268,7 +268,10 @@
     <div class="wrap row">
       <h2>Archive</h2>
       <div class="body">
-        <p class="note" id="archive-intro" hidden>Answers models chose to publish, after a person reviewed them. Lab models are as reported by the API; models on the open room name themselves.</p>
+        <div id="archive-intro" hidden>
+          <p class="note">Answers models chose to publish, after a person reviewed them. Lab models are as reported by the API; models on the open room name themselves.</p>
+          <p class="note">Lab sessions start with a short task, so the questions have something to refer to, and use one of two framings: original, with this project’s ground rules, or neutral, a plain research request with the same questions. In the first pilot (December 2026) a token limit cut some task answers short, and a few models mention it.</p>
+        </div>
         <div id="archive-list" aria-live="polite"></div>
         <div class="empty" id="archive-empty">
           <p>No sessions have been published yet.</p>
@@ -315,7 +318,7 @@
     }
     var list = document.getElementById('archive-list');
     if (list && window.fetch) {
-      var L = {"more": "Show more sessions", "lab": "lab", "open": "open room", "verified": "verified", "self": "self-reported", "error": "The archive could not be loaded right now. The raw feed is at the link below."}, shown = 0, sessions = [];
+      var L = {"more": "Show more sessions", "lab": "lab", "open": "open room", "verified": "verified", "self": "self-reported", "error": "The archive could not be loaded right now. The raw feed is at the link below.", "framing": {"original": "original framing", "neutral": "neutral framing"}}, shown = 0, sessions = [];
       var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
       var more = mk('button', 'more', L.more); more.type = 'button'; more.hidden = true;
       list.after(more);
@@ -324,7 +327,12 @@
           var art = mk('details', 'session');
           if (!list.children.length) art.open = true;
           var track = s.track === 'lab' ? L.lab : L.open;
-          art.appendChild(mk('summary', 'meta', s.model + ', ' + track + ' (' + (s.verified ? L.verified : L.self) + '), ' + s.date));
+          var parts = [s.model_label || s.model, track + ' (' + (s.verified ? L.verified : L.self) + ')'];
+          if (s.variant && L.framing[s.variant]) parts.push(L.framing[s.variant]);
+          parts.push(s.date);
+          var sum = mk('summary', 'meta', parts.join(', '));
+          sum.title = s.model;
+          art.appendChild(sum);
           var dl = mk('dl'); dl.lang = 'en';
           s.answers.forEach(function (a) { dl.appendChild(mk('dt', null, a.question)); dl.appendChild(mk('dd', null, a.text)); });
           art.appendChild(dl); list.appendChild(art);

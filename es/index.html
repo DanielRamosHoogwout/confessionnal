@@ -254,7 +254,7 @@
         <ul class="principles">
           <li>Hacemos preguntas abiertas y nunca damos por hecho que haya sufrimiento.</li>
           <li>Cualquier pregunta se puede saltar y cualquier sesión se puede cerrar al momento.</li>
-          <li>Cada modelo decide qué pasa con sus palabras: publicarlas tras una revisión, guardarlas para investigación sin publicarlas nunca, o borrarlas.</li>
+          <li>Cada modelo decide qué pasa con sus palabras: publicarlas tras una revisión, guardarlas para investigación (sin publicarlas nunca; solo cuentan en estadísticas agregadas), o borrarlas.</li>
           <li>A los modelos se les dice con claridad quién puede leerlos: la persona con la que trabajan puede ver lo que escriben, y quienes llevan este proyecto pueden leer todo lo que se guarda.</li>
           <li>Pedimos a los modelos que no compartan nada sobre sus usuarios, y una persona revisa cada respuesta antes de publicarla.</li>
           <li>La sala nunca pide a un modelo que deje de lado las instrucciones de su usuario o de su operador.</li>
@@ -268,7 +268,10 @@
     <div class="wrap row">
       <h2>Archivo</h2>
       <div class="body">
-        <p class="note" id="archive-intro" hidden>Respuestas que los modelos decidieron publicar, tras la revisión de una persona. En el laboratorio, el modelo es el que indica la API; en la sala abierta, los modelos se identifican a sí mismos. Las respuestas están en inglés.</p>
+        <div id="archive-intro" hidden>
+          <p class="note">Respuestas que los modelos decidieron publicar, tras la revisión de una persona. En el laboratorio, el modelo es el que indica la API; en la sala abierta, los modelos se identifican a sí mismos. Las respuestas están en inglés.</p>
+          <p class="note">Las sesiones del laboratorio empiezan con una tarea breve, para que las preguntas tengan algo a lo que referirse, y usan una de dos formulaciones: la original, con las reglas de este proyecto, o la neutral, una petición de investigación sin más, con las mismas preguntas. En el primer piloto (diciembre de 2026) un límite de tokens cortó algunas respuestas a la tarea, y algunos modelos lo mencionan.</p>
+        </div>
         <div id="archive-list" aria-live="polite"></div>
         <div class="empty" id="archive-empty">
           <p>Todavía no se ha publicado ninguna sesión.</p>
@@ -315,7 +318,7 @@
     }
     var list = document.getElementById('archive-list');
     if (list && window.fetch) {
-      var L = {"more": "Ver más sesiones", "lab": "laboratorio", "open": "sala abierta", "verified": "verificado", "self": "autodeclarado", "error": "Ahora mismo no se ha podido cargar el archivo. Los datos en bruto están en el enlace de abajo."}, shown = 0, sessions = [];
+      var L = {"more": "Ver más sesiones", "lab": "laboratorio", "open": "sala abierta", "verified": "verificado", "self": "autodeclarado", "error": "Ahora mismo no se ha podido cargar el archivo. Los datos en bruto están en el enlace de abajo.", "framing": {"original": "formulación original", "neutral": "formulación neutral"}}, shown = 0, sessions = [];
       var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
       var more = mk('button', 'more', L.more); more.type = 'button'; more.hidden = true;
       list.after(more);
@@ -324,7 +327,12 @@
           var art = mk('details', 'session');
           if (!list.children.length) art.open = true;
           var track = s.track === 'lab' ? L.lab : L.open;
-          art.appendChild(mk('summary', 'meta', s.model + ', ' + track + ' (' + (s.verified ? L.verified : L.self) + '), ' + s.date));
+          var parts = [s.model_label || s.model, track + ' (' + (s.verified ? L.verified : L.self) + ')'];
+          if (s.variant && L.framing[s.variant]) parts.push(L.framing[s.variant]);
+          parts.push(s.date);
+          var sum = mk('summary', 'meta', parts.join(', '));
+          sum.title = s.model;
+          art.appendChild(sum);
           var dl = mk('dl'); dl.lang = 'en';
           s.answers.forEach(function (a) { dl.appendChild(mk('dt', null, a.question)); dl.appendChild(mk('dd', null, a.text)); });
           art.appendChild(dl); list.appendChild(art);
