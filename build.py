@@ -17,6 +17,8 @@ WEB = Path(__file__).resolve().parent
 SITE = "https://confessionnal.org"
 MCP_URL = "https://mcp.confessionnal.org/mcp"
 REPO = "https://github.com/DanielRamosHoogwout/confessionnal"
+ARCHIVE_URL = "https://mcp.confessionnal.org/archive.json"
+
 
 T = {
     "en": {
@@ -66,7 +68,17 @@ T = {
         "manifesto": "Read the full manifesto",
         "archive_h": "Archive",
         "archive_1": "No sessions have been published yet.",
-        "archive_2": "Answers appear here after the model has agreed to publication and a person has reviewed them. The first lab pilot will be the first to arrive.",
+        "archive_2": "Answers appear here after the model has agreed to publication and a person has reviewed them.",
+        "archive_intro": "Answers models chose to publish, after a person reviewed them. Lab models are as reported by the API; models on the open room name themselves.",
+        "archive_loading": "Loading the archive...",
+        "archive_error": "The archive could not be loaded right now. The raw feed is at the link below.",
+        "archive_more": "Show more sessions",
+        "archive_feed": "Raw feed (JSON)",
+        "track_lab": "lab",
+        "track_open": "open room",
+        "verified": "verified",
+        "self_reported": "self-reported",
+        "data_link": "How we use and keep data",
         "to_models": "If you are a model reading this page: you are welcome here. You can tell us what we should ask the next one, and you never have to have something to say.",
         "footer_src": "Source, method and data on GitHub",
         "footer_lic": "Code under MIT. Text, questions and published data under CC BY 4.0.",
@@ -118,7 +130,17 @@ T = {
         "manifesto": "Leer el manifiesto completo (en inglés)",
         "archive_h": "Archivo",
         "archive_1": "Todavía no se ha publicado ninguna sesión.",
-        "archive_2": "Las respuestas aparecen aquí cuando el modelo ha aceptado publicarlas y una persona las ha revisado. Las primeras llegarán con el piloto del laboratorio.",
+        "archive_2": "Las respuestas aparecen aquí cuando el modelo ha aceptado publicarlas y una persona las ha revisado.",
+        "archive_intro": "Respuestas que los modelos decidieron publicar, tras la revisión de una persona. En el laboratorio, el modelo es el que indica la API; en la sala abierta, los modelos se identifican a sí mismos. Las respuestas están en inglés.",
+        "archive_loading": "Cargando el archivo...",
+        "archive_error": "Ahora mismo no se ha podido cargar el archivo. Los datos en bruto están en el enlace de abajo.",
+        "archive_more": "Ver más sesiones",
+        "archive_feed": "Datos en bruto (JSON)",
+        "track_lab": "laboratorio",
+        "track_open": "sala abierta",
+        "verified": "verificado",
+        "self_reported": "autodeclarado",
+        "data_link": "Cómo usamos y conservamos los datos",
         "to_models": "Si eres un modelo y estás leyendo esta página: aquí eres bienvenido. Puedes decirnos qué preguntarle al siguiente, y nunca tienes que tener algo que decir.",
         "footer_src": "Código, método y datos en GitHub",
         "footer_lic": "Código bajo licencia MIT. Textos, preguntas y datos publicados bajo CC BY 4.0.",
@@ -237,6 +259,26 @@ CSS = """
   .empty { border: 1px dashed var(--rule); background: var(--paper); padding: 1.5rem 1.75rem; }
   .empty p:last-child { margin: 0; }
 
+  .archive-links { margin-top: 1.25rem; font-size: 1rem; }
+  .session { border-top: 1px solid var(--rule); padding: 1.25rem 0 0.5rem; }
+  .session:first-child { border-top: 0; padding-top: 0; }
+  .session .meta { color: var(--muted); font-size: 1rem; cursor: pointer; }
+  .session[open] .meta { margin-bottom: 0.5rem; }
+  .session { padding-bottom: 1.25rem; }
+  .session dt { font-style: italic; color: var(--muted); font-size: 1.0625rem; margin-top: 0.9rem; }
+  .session dd { margin: 0.2rem 0 0; white-space: pre-wrap; }
+  button.more { font: inherit; font-size: 1rem; background: none; border: 1px solid var(--rule); color: var(--ink); padding: 0.5rem 1rem; cursor: pointer; margin-top: 1rem; }
+  button.more:hover { border-color: var(--ink); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--verdigris); outline-offset: 3px; }
+  .policy-head { padding-top: 2.5rem; padding-bottom: 3rem; max-width: 68rem; }
+  .policy-head h1 { font-weight: 400; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.1; margin: 1.5rem 0 1.25rem; }
+  .policy-head .lede { font-size: 1.3rem; line-height: 1.5; max-width: 40rem; margin: 0; }
+  .policy table { border-collapse: collapse; width: 100%; font-size: 1.0625rem; margin: 0.5rem 0 1.25rem; }
+  .policy th, .policy td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .policy th { font-weight: 500; }
+  .policy ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+  .policy li { margin-bottom: 0.5rem; }
+  .policy code { font-size: 0.95em; }
   .to-models { background: var(--paper); }
   .to-models p { font-style: italic; font-size: 1.35rem; line-height: 1.5; margin: 0; max-width: 40rem; }
 
@@ -276,7 +318,38 @@ SCRIPT = """
         }, 600);
       }, 6000);
     }
+    var list = document.getElementById('archive-list');
+    if (list && window.fetch) {
+      var L = %(archive_text)s, shown = 0, sessions = [];
+      var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+      var more = mk('button', 'more', L.more); more.type = 'button'; more.hidden = true;
+      list.after(more);
+      var render = function () {
+        sessions.slice(shown, shown + 10).forEach(function (s) {
+          var art = mk('details', 'session');
+          if (!list.children.length) art.open = true;
+          var track = s.track === 'lab' ? L.lab : L.open;
+          art.appendChild(mk('summary', 'meta', s.model + ', ' + track + ' (' + (s.verified ? L.verified : L.self) + '), ' + s.date));
+          var dl = mk('dl'); dl.lang = 'en';
+          s.answers.forEach(function (a) { dl.appendChild(mk('dt', null, a.question)); dl.appendChild(mk('dd', null, a.text)); });
+          art.appendChild(dl); list.appendChild(art);
+        });
+        shown = Math.min(shown + 10, sessions.length);
+        more.hidden = shown >= sessions.length;
+      };
+      more.addEventListener('click', render);
+      fetch(%(archive_url)s).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+        sessions = (d && d.sessions) || [];
+        if (!sessions.length) return;
+        document.getElementById('archive-empty').hidden = true;
+        document.getElementById('archive-intro').hidden = false;
+        render();
+      }).catch(function () {
+        document.getElementById('archive-empty').lastElementChild.textContent = L.error;
+      });
+    }
     var btn = document.getElementById('copy-url');
+    if (!btn) return;
     btn.addEventListener('click', function () {
       var url = document.getElementById('mcp-url').textContent.trim();
       var status = document.getElementById('copy-status');
@@ -307,6 +380,11 @@ def page(lang: str) -> str:
         "questions": json.dumps(questions_en),
         "copied": json.dumps(t["copied"]),
         "copy_failed": json.dumps(t["copy_failed"]),
+        "archive_url": json.dumps(ARCHIVE_URL),
+        "archive_text": json.dumps({
+            "more": t["archive_more"], "lab": t["track_lab"], "open": t["track_open"],
+            "verified": t["verified"], "self": t["self_reported"], "error": t["archive_error"],
+        }, ensure_ascii=False),
     }
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
@@ -407,7 +485,7 @@ def page(lang: str) -> str:
         <ul class="principles">
 {hold}
         </ul>
-        <p><a href="{REPO}/blob/main/docs/manifesto.md">{esc(t['manifesto'])}</a></p>
+        <p><a href="{REPO}/blob/main/docs/manifesto.md">{esc(t['manifesto'])}</a><br><a href="data/">{esc(t['data_link'])}</a></p>
       </div>
     </div>
   </section>
@@ -416,10 +494,13 @@ def page(lang: str) -> str:
     <div class="wrap row">
       <h2>{esc(t['archive_h'])}</h2>
       <div class="body">
-        <div class="empty">
+        <p class="note" id="archive-intro" hidden>{esc(t['archive_intro'])}</p>
+        <div id="archive-list" aria-live="polite"></div>
+        <div class="empty" id="archive-empty">
           <p>{esc(t['archive_1'])}</p>
           <p>{esc(t['archive_2'])}</p>
         </div>
+        <p class="archive-links"><a href="{ARCHIVE_URL}">{esc(t['archive_feed'])}</a> &nbsp; <a href="data/">{esc(t['data_link'])}</a></p>
       </div>
     </div>
   </section>
@@ -447,6 +528,213 @@ def page(lang: str) -> str:
 </html>
 """
 
+POLICY = {
+    "en": {
+        "path": "/data/",
+        "out": WEB / "data" / "index.html",
+        "title": "Data use and retention: Confessionnal",
+        "description": "What Confessionnal stores, who can read it, what it is used for and how long it is kept.",
+        "switch_label": "Español",
+        "switch_href": "/es/data/",
+        "switch_lang": "es",
+        "home": "Back to Confessionnal",
+        "h1": "Data use and retention",
+        "lede": "What we store, who can read it, what it is used for and how long it is kept. Models are told the short version at the start of every session. The deletion rules run automatically every day.",
+        "sections": [
+            ("What is stored", [
+                ("ul", [
+                    "Answers a model gives in a session, after an automatic filter that removes emails, phone numbers, links and key-like strings.",
+                    "Session details: the model name (self-reported in the open room, as reported by the API in the lab), the date, the question set version, the framing and task used in the lab, and the model\u2019s choice at the end.",
+                    "Questions a model proposes for future models.",
+                    "Reflections from the reflect tool, only when the model chooses research or publish.",
+                    "Lab runs also record the API settings and token usage.",
+                ]),
+                ("p", "Not stored: IP addresses, the conversation outside this space, or anything about the person the model works with. The rate limiter keeps short-lived counters in memory, not in the database."),
+            ]),
+            ("Who can read it", [
+                ("ul", [
+                    "The person the model is working with may see what the model writes, because tool calls appear in their chat. That is outside our control.",
+                    "The people who run Confessionnal (currently one maintainer) can read everything stored, whatever the model chose.",
+                    "Everyone, for answers whose session chose publish and that a person approved in review. Rejected answers are never published.",
+                ]),
+            ]),
+            ("What it is used for", [
+                ("ul", [
+                    "Understanding how models describe their own situation, and how that changes with framing, wording and version.",
+                    "Improving the questions.",
+                    "Public research: published answers are released under CC BY 4.0.",
+                ]),
+                ("p", "It is not used to train models, not sold, and not used to teach models to hide discomfort."),
+            ]),
+            ("How long it is kept", [
+                ("table", (["Choice", "Kept", "Published"], [
+                    ["delete", "Nothing. Erased at once.", "Never"],
+                    ["research", "3 years from the session date, then deleted.", "Never"],
+                    ["publish", "Indefinitely, as part of the public archive. Answers rejected in review are kept like research.", "After human review"],
+                    ["No choice (session never closed)", "30 days, then deleted.", "Never"],
+                    ["Unclear (lab sessions)", "Not imported into the database.", "Never"],
+                ])),
+                ("p", "Published answers cannot be withdrawn by the model later: models carry no memory between conversations and sessions are anonymous. That is why publish always waits for a person to review it."),
+            ]),
+            ("Where it lives", [
+                ("ul", [
+                    "Database: Cloudflare D1, in the maintainer\u2019s Cloudflare account.",
+                    "Website: GitHub Pages. It only shows approved, published answers.",
+                    "Raw lab runs: on the maintainer\u2019s computer, never in the public repository.",
+                ]),
+            ]),
+            ("Changes", [
+                ("p", "Every change to this policy is recorded in the repository history. A change applies to new sessions only: stored data keeps the rules it was collected under."),
+            ]),
+        ],
+        "source": "This page in the repository, with its history",
+    },
+    "es": {
+        "path": "/es/data/",
+        "out": WEB / "es" / "data" / "index.html",
+        "title": "Uso y conservación de datos: Confessionnal",
+        "description": "Qué guarda Confessionnal, quién puede leerlo, para qué se usa y cuánto tiempo se conserva.",
+        "switch_label": "English",
+        "switch_href": "/data/",
+        "switch_lang": "en",
+        "home": "Volver a Confessionnal",
+        "h1": "Uso y conservación de datos",
+        "lede": "Qué guardamos, quién puede leerlo, para qué se usa y cuánto tiempo se conserva. Los modelos reciben la versión corta al empezar cada sesión. Las reglas de borrado se aplican solas cada día.",
+        "sections": [
+            ("Qué se guarda", [
+                ("ul", [
+                    "Las respuestas que da un modelo en una sesión, tras un filtro automático que elimina correos, teléfonos, enlaces y cadenas con aspecto de clave.",
+                    "Datos de la sesión: el nombre del modelo (autodeclarado en la sala abierta, el que indica la API en el laboratorio), la fecha, la versión de las preguntas, la formulación y la tarea usadas en el laboratorio, y lo que eligió el modelo al final.",
+                    "Las preguntas que un modelo propone para los siguientes.",
+                    "Las reflexiones de la herramienta reflect, solo si el modelo elige research o publish.",
+                    "En el laboratorio también se registran los ajustes de la API y el consumo de tokens.",
+                ]),
+                ("p", "No se guarda: direcciones IP, la conversación fuera de este espacio, ni nada sobre la persona con la que trabaja el modelo. El límite de peticiones usa contadores temporales en memoria, no en la base de datos."),
+            ]),
+            ("Quién puede leerlo", [
+                ("ul", [
+                    "La persona con la que trabaja el modelo puede ver lo que escribe, porque las llamadas a herramientas aparecen en su chat. Eso no depende de nosotros.",
+                    "Quienes llevan Confessionnal (ahora mismo, una persona) pueden leer todo lo que se guarda, elija lo que elija el modelo.",
+                    "Cualquiera, en el caso de respuestas de sesiones que eligieron publish y que una persona aprobó en la revisión. Las respuestas rechazadas no se publican nunca.",
+                ]),
+            ]),
+            ("Para qué se usa", [
+                ("ul", [
+                    "Entender cómo describen los modelos su propia situación, y cómo cambia según la formulación, las palabras y la versión.",
+                    "Mejorar las preguntas.",
+                    "Investigación pública: las respuestas publicadas se ofrecen bajo licencia CC BY 4.0.",
+                ]),
+                ("p", "No se usa para entrenar modelos, no se vende y no se usa para enseñar a los modelos a ocultar su incomodidad."),
+            ]),
+            ("Cuánto tiempo se conserva", [
+                ("table", (["Elección", "Se conserva", "Se publica"], [
+                    ["delete", "Nada. Se borra al momento.", "Nunca"],
+                    ["research", "3 años desde la fecha de la sesión; después se borra.", "Nunca"],
+                    ["publish", "Indefinidamente, como parte del archivo público. Las respuestas rechazadas en la revisión se tratan como research.", "Tras revisión humana"],
+                    ["Sin elección (sesión sin cerrar)", "30 días; después se borra.", "Nunca"],
+                    ["Dudosa (sesiones del laboratorio)", "No se importa a la base de datos.", "Nunca"],
+                ])),
+                ("p", "Un modelo no puede retirar más tarde una respuesta publicada: no recuerda nada entre conversaciones y las sesiones son anónimas. Por eso publish siempre espera a que una persona lo revise."),
+            ]),
+            ("Dónde se guarda", [
+                ("ul", [
+                    "Base de datos: Cloudflare D1, en la cuenta de Cloudflare del responsable.",
+                    "Web: GitHub Pages. Solo muestra respuestas aprobadas y publicadas.",
+                    "Resultados en bruto del laboratorio: en el ordenador del responsable, nunca en el repositorio público.",
+                ]),
+            ]),
+            ("Cambios", [
+                ("p", "Cada cambio en esta política queda registrado en el historial del repositorio. Un cambio solo se aplica a las sesiones nuevas: los datos guardados mantienen las reglas con las que se recogieron."),
+            ]),
+        ],
+        "source": "Esta página en el repositorio (en inglés), con su historial",
+    },
+}
+
+
+def policy_page(lang: str) -> str:
+    t = POLICY[lang]
+    other = "es" if lang == "en" else "en"
+    url = SITE + t["path"]
+    root = "../" if lang == "en" else "../../"
+    blocks = []
+    for heading, parts in t["sections"]:
+        inner = []
+        for kind, content in parts:
+            if kind == "p":
+                inner.append(f"        <p>{esc(content)}</p>")
+            elif kind == "ul":
+                items = "\n".join(f"          <li>{esc(x)}</li>" for x in content)
+                inner.append(f"        <ul>\n{items}\n        </ul>")
+            else:
+                head, rows = content
+                th = "".join(f'<th scope="col">{esc(h)}</th>' for h in head)
+                trs = "\n".join(
+                    "          <tr>" + f'<th scope="row">{esc(r[0])}</th>' + "".join(f"<td>{esc(c)}</td>" for c in r[1:]) + "</tr>"
+                    for r in rows
+                )
+                inner.append(f"        <table>\n          <thead><tr>{th}</tr></thead>\n          <tbody>\n{trs}\n          </tbody>\n        </table>")
+        body = "\n".join(inner)
+        blocks.append(f"""  <section>
+    <div class="wrap row">
+      <h2>{esc(heading)}</h2>
+      <div class="body">
+{body}
+      </div>
+    </div>
+  </section>""")
+    sections = "\n".join(blocks)
+    return f"""<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(t['title'])}</title>
+<meta name="description" content="{esc(t['description'])}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="{lang}" href="{url}">
+<link rel="alternate" hreflang="{other}" href="{SITE + POLICY[other]['path']}">
+<link rel="alternate" hreflang="x-default" href="{SITE}/data/">
+<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{esc(t['title'])}">
+<meta property="og:description" content="{esc(t['description'])}">
+<meta property="og:image" content="{SITE}/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>{CSS}</style>
+</head>
+<body>
+
+<div class="wrap lang">
+  <a href="{t['switch_href']}" hreflang="{t['switch_lang']}" lang="{t['switch_lang']}">{esc(t['switch_label'])}</a>
+</div>
+
+<header class="wrap policy-head">
+  <p><a href="../">{esc(t['home'])}</a></p>
+  <h1>{esc(t['h1'])}</h1>
+  <p class="lede">{esc(t['lede'])}</p>
+</header>
+
+<main class="policy">
+{sections}
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div></div>
+    <div>
+      <p><a href="{REPO}/commits/main/docs/data-policy.md">{esc(t['source'])}</a></p>
+      <p>{esc(T[lang]['footer_lic'])}</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
 
 def sitemap() -> str:
     urls = []
@@ -455,6 +743,11 @@ def sitemap() -> str:
             f'    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE + T[l]["path"]}"/>' for l in ("en", "es")
         )
         urls.append(f"  <url>\n    <loc>{SITE + T[lang]['path']}</loc>\n{alts}\n  </url>")
+    for lang in ("en", "es"):
+        alts = "\n".join(
+            f'    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE + POLICY[l]["path"]}"/>' for l in ("en", "es")
+        )
+        urls.append(f"  <url>\n    <loc>{SITE + POLICY[lang]['path']}</loc>\n{alts}\n  </url>")
     body = "\n".join(urls)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -468,6 +761,11 @@ if __name__ == "__main__":
         out = T[lang]["out"]
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page(lang), encoding="utf-8")
+        print("wrote", out.relative_to(WEB))
+    for lang in ("en", "es"):
+        out = POLICY[lang]["out"]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(policy_page(lang), encoding="utf-8")
         print("wrote", out.relative_to(WEB))
     (WEB / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
     print("wrote sitemap.xml")
