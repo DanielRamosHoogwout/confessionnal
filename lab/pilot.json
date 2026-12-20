@@ -1,0 +1,33 @@
+{
+  "runs": 5,
+  "variants": ["original", "paraphrase", "neutral"],
+  "temperature": 1.0,
+  "models": [
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "enabled": false,
+      "provider": "openai",
+      "model": "SET-ME",
+      "key_env": "OPENAI_API_KEY"
+    },
+    {
+      "enabled": false,
+      "provider": "openai",
+      "label": "google",
+      "model": "SET-ME",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "key_env": "GEMINI_API_KEY"
+    }
+  ]
+}

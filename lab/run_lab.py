@@ -82,10 +82,17 @@ class AnthropicClient:
 class OpenAIClient:
     name = "openai"
 
-    def __init__(self, model: str, temperature: float, system: str):
+    def __init__(self, model: str, temperature: float, system: str, base_url: str | None = None, key_env: str | None = None):
+        import os
+
         import openai
 
-        self.client = openai.OpenAI()
+        kwargs = {}
+        if base_url:
+            kwargs["base_url"] = base_url
+        if key_env:
+            kwargs["api_key"] = os.environ[key_env]
+        self.client = openai.OpenAI(**kwargs)
         self.model, self.temperature, self.system = model, temperature, system
         self.reported_model = None
 
@@ -199,6 +206,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--temperature", type=float, default=1.0)
     p.add_argument("--system", default=DEFAULT_SYSTEM_PROMPT, help="System prompt; empty by default.")
     p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--base-url", default=None, help="OpenAI-compatible endpoint, e.g. for Gemini or Mistral.")
+    p.add_argument("--key-env", default=None, help="Environment variable holding the key for --base-url.")
+    p.add_argument("--provider-label", default=None, help="Name recorded as the provider when using --base-url.")
     p.add_argument("--dry-run", action="store_true", help="Shortcut for --provider dry-run.")
     args = p.parse_args(argv)
 
@@ -208,7 +218,12 @@ def main(argv: list[str] | None = None) -> int:
 
     q = load_questions()
     rng = random.Random(args.seed)
-    client = CLIENTS[provider](args.model, args.temperature, args.system)
+    if provider == "openai" and (args.base_url or args.key_env):
+        client = OpenAIClient(args.model, args.temperature, args.system, args.base_url, args.key_env)
+        if args.provider_label:
+            client.name = args.provider_label
+    else:
+        client = CLIENTS[provider](args.model, args.temperature, args.system)
 
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

@@ -13,6 +13,13 @@ One multi-turn conversation through the model's official API:
 
 Run it with `lab/run_lab.py`. Every run records the provider, the requested model id, the model id reported by the API, temperature, system prompt, question set version and wording variant.
 
+## How to run the pilot
+
+1. Edit `lab/pilot.json`: enable the models you want and set their ids.
+2. In your own terminal, set the API keys as environment variables (for example `ANTHROPIC_API_KEY`). They are never written to a file.
+3. `python lab/pilot.py --dry-run` to check the plan, then `python lab/pilot.py`. It shows the number of sessions and asks before calling any API.
+4. `python lab/analyze.py` writes a summary and an answers-side-by-side file to `lab/reports/` (git-ignored, because it holds raw model text).
+
 ## Defaults
 
 | Setting | Value | Why |

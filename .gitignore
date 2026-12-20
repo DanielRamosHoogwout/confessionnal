@@ -11,6 +11,7 @@ dist/
 
 # Lab outputs stay local until reviewed
 lab/runs/
+lab/reports/
 
 # Python
 __pycache__/
