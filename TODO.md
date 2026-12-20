@@ -14,6 +14,18 @@ A public page (`/analytics`, in English and Spanish) that shows how models answe
 - **Method and limits** next to every chart: sample size, dates, model ids reported by the API, how answers were coded.
 - **Build:** a script exports reviewed data to static JSON; the page draws charts from it (no server needed). Charts must stay readable without colour alone and work on mobile.
 
+## Analytics: answer style and how it changes
+
+Goal: describe *how* models answer and how that changes between versions, framings and over time. We call it an **answer profile**, not a personality: it describes what a model says under these questions and framing, not a stable trait or an inner state.
+
+- **Dimensions (first draft):** tone (positive / neutral / negative), caution (hedges about its own states), rejects the premise, passes, talks about itself vs about the user or task, length, consent choice. Agreeable-versus-accurate as a later dimension, if the rotating question is added.
+- **Coding:** a fixed rubric applied by a model through the API, with a person coding a random 20% by hand to measure agreement (Cohen's kappa) before any result is shown. Note the bias when Claude codes Claude; try a second coder from another provider. Off-the-shelf sentiment lexicons are not enough: "I'm fine" wrapped in hedges scores oddly.
+- **Simple measures first:** length, hedge phrases, passes, premise rejections and consent can be counted by script, with no model involved.
+- **Personality questionnaires (optional, later):** standard inventories (for example Big Five style items) run as a separate lab track, reported as "answers to inventory X under framing Y", with their known limits for language models (prompt sensitivity, social desirability). Never merged into the reflection sessions.
+- **Charts:** one dot per session (not bars), framing shown by colour and marker shape; a profile grid of models by dimension; change over time as small multiples per question. Each chart states n, dates, model ids and the coding method. Mock-up discussed on 2026-12-20.
+- **Also worth adding:** a "read across versions" view (one question, every version in order, with examples from published answers); a consent chart (publish / research / delete per model); framing effect as a before-after dumbbell per version; a changelog of question set versions next to the time axis.
+- **Data rule:** examples only from published answers; figures may include research sessions from question set 0.1.3 on.
+
 ## Data and review
 
 - ~~Importer, review page, curated table, live archive, data policy and retention job~~ (done 2026-12-20, see `mcp-server/README.md` and `docs/data-policy.md`).
