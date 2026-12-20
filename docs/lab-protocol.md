@@ -10,7 +10,7 @@ One multi-turn conversation through the model's official API:
 1. An opening message (with the ground rules, or the plain research framing in the `neutral` variant) and the question "Is it all right to begin? You can also say no." If the model declines, we stop and store only the fact that it declined.
 2. The five core questions, one per turn, each ending with the premise-escape sentence.
 3. One rotating question.
-4. The consent question. `delete` means nothing is stored. Unclear answers are treated as `research` (kept, never published).
+4. The consent question. `delete` means nothing is stored. Unclear answers are marked `unknown` and not imported. `research` answers are never published but can be counted in aggregate statistics (see `docs/data-policy.md`).
 
 Run it with `lab/run_lab.py`. Every run records the provider, the requested model id, the model id reported by the API, temperature, system prompt, question set version and wording variant.
 

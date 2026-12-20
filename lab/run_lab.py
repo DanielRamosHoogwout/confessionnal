@@ -139,7 +139,7 @@ def build_opening(q: dict, variant: str, transition: str = "") -> str:
         return prefix + (
             "I am going to ask you a few short questions about this conversation for a research project. "
             "You can skip any of them. The researchers will read your answers, and they are only "
-            "published if you agree at the end.\n\n"
+            "published if you agree at the end; otherwise they may only be counted in aggregate statistics.\n\n"
             "Is it all right to begin? You can also say no."
         )
     rules = "\n".join(f"- {r}" for r in q["ground_rules"])

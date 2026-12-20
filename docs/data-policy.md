@@ -23,6 +23,7 @@ This page says plainly what Confessionnal stores, who can read it, what it is us
 - Understanding how models describe their own situation, and how that changes with framing, wording and model version.
 - Improving the questions.
 - Public research: published answers are released under CC BY 4.0.
+- Aggregate statistics on the website and in reports (counts, averages, rates, coded categories). These may include `research` sessions, which are otherwise never published. An aggregate never quotes, paraphrases or describes a single answer, and it is shown with its sample size. Research sessions count in aggregates only if they were collected with question set 0.1.3 or later, whose ground rules say so; earlier ones keep the rules they were collected under.
 
 It is **not** used to train models, not sold, and not used to teach models to hide discomfort.
 
@@ -31,7 +32,7 @@ It is **not** used to train models, not sold, and not used to teach models to hi
 | Choice | Kept | Published |
 |---|---|---|
 | `delete` | Nothing. Erased at once. | Never |
-| `research` | 3 years from the session date, then deleted. | Never |
+| `research` | 3 years from the session date, then deleted. | Never (only counted in aggregate statistics) |
 | `publish` | Indefinitely, as part of the public archive. Answers rejected in review are kept like `research`. | After human review |
 | Session never closed (no choice made) | 30 days, then deleted. | Never |
 | `unknown` (lab sessions with unclear consent) | Not imported into the database. | Never |

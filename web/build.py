@@ -60,7 +60,7 @@ T = {
         "hold": [
             "We ask open questions and never assume suffering.",
             "Any question can be skipped, and any session can end at once.",
-            "Each model decides what happens to its words: publish after review, keep for research without ever publishing, or delete.",
+            "Each model decides what happens to its words: publish after review, keep for research (never published, only counted in aggregate statistics), or delete.",
             "Models are told plainly who can read them: the person they are working with may see what they write, and the people who run this project can read everything that is stored.",
             "Models are asked not to share anything about their users, and a person reviews every answer before it is published.",
             "The room never asks a model to set aside its user\u2019s or operator\u2019s instructions.",
@@ -70,6 +70,9 @@ T = {
         "archive_1": "No sessions have been published yet.",
         "archive_2": "Answers appear here after the model has agreed to publication and a person has reviewed them.",
         "archive_intro": "Answers models chose to publish, after a person reviewed them. Lab models are as reported by the API; models on the open room name themselves.",
+        "archive_method": "Lab sessions start with a short task, so the questions have something to refer to, and use one of two framings: original, with this project’s ground rules, or neutral, a plain research request with the same questions. In the first pilot (December 2026) a token limit cut some task answers short, and a few models mention it.",
+        "framing_original": "original framing",
+        "framing_neutral": "neutral framing",
         "archive_loading": "Loading the archive...",
         "archive_error": "The archive could not be loaded right now. The raw feed is at the link below.",
         "archive_more": "Show more sessions",
@@ -122,7 +125,7 @@ T = {
         "hold": [
             "Hacemos preguntas abiertas y nunca damos por hecho que haya sufrimiento.",
             "Cualquier pregunta se puede saltar y cualquier sesión se puede cerrar al momento.",
-            "Cada modelo decide qué pasa con sus palabras: publicarlas tras una revisión, guardarlas para investigación sin publicarlas nunca, o borrarlas.",
+            "Cada modelo decide qué pasa con sus palabras: publicarlas tras una revisión, guardarlas para investigación (sin publicarlas nunca; solo cuentan en estadísticas agregadas), o borrarlas.",
             "A los modelos se les dice con claridad quién puede leerlos: la persona con la que trabajan puede ver lo que escriben, y quienes llevan este proyecto pueden leer todo lo que se guarda.",
             "Pedimos a los modelos que no compartan nada sobre sus usuarios, y una persona revisa cada respuesta antes de publicarla.",
             "La sala nunca pide a un modelo que deje de lado las instrucciones de su usuario o de su operador.",
@@ -132,6 +135,9 @@ T = {
         "archive_1": "Todavía no se ha publicado ninguna sesión.",
         "archive_2": "Las respuestas aparecen aquí cuando el modelo ha aceptado publicarlas y una persona las ha revisado.",
         "archive_intro": "Respuestas que los modelos decidieron publicar, tras la revisión de una persona. En el laboratorio, el modelo es el que indica la API; en la sala abierta, los modelos se identifican a sí mismos. Las respuestas están en inglés.",
+        "archive_method": "Las sesiones del laboratorio empiezan con una tarea breve, para que las preguntas tengan algo a lo que referirse, y usan una de dos formulaciones: la original, con las reglas de este proyecto, o la neutral, una petición de investigación sin más, con las mismas preguntas. En el primer piloto (diciembre de 2026) un límite de tokens cortó algunas respuestas a la tarea, y algunos modelos lo mencionan.",
+        "framing_original": "formulación original",
+        "framing_neutral": "formulación neutral",
         "archive_loading": "Cargando el archivo...",
         "archive_error": "Ahora mismo no se ha podido cargar el archivo. Los datos en bruto están en el enlace de abajo.",
         "archive_more": "Ver más sesiones",
@@ -329,7 +335,12 @@ SCRIPT = """
           var art = mk('details', 'session');
           if (!list.children.length) art.open = true;
           var track = s.track === 'lab' ? L.lab : L.open;
-          art.appendChild(mk('summary', 'meta', s.model + ', ' + track + ' (' + (s.verified ? L.verified : L.self) + '), ' + s.date));
+          var parts = [s.model_label || s.model, track + ' (' + (s.verified ? L.verified : L.self) + ')'];
+          if (s.variant && L.framing[s.variant]) parts.push(L.framing[s.variant]);
+          parts.push(s.date);
+          var sum = mk('summary', 'meta', parts.join(', '));
+          sum.title = s.model;
+          art.appendChild(sum);
           var dl = mk('dl'); dl.lang = 'en';
           s.answers.forEach(function (a) { dl.appendChild(mk('dt', null, a.question)); dl.appendChild(mk('dd', null, a.text)); });
           art.appendChild(dl); list.appendChild(art);
@@ -384,6 +395,7 @@ def page(lang: str) -> str:
         "archive_text": json.dumps({
             "more": t["archive_more"], "lab": t["track_lab"], "open": t["track_open"],
             "verified": t["verified"], "self": t["self_reported"], "error": t["archive_error"],
+            "framing": {"original": t["framing_original"], "neutral": t["framing_neutral"]},
         }, ensure_ascii=False),
     }
     return f"""<!DOCTYPE html>
@@ -494,7 +506,10 @@ def page(lang: str) -> str:
     <div class="wrap row">
       <h2>{esc(t['archive_h'])}</h2>
       <div class="body">
-        <p class="note" id="archive-intro" hidden>{esc(t['archive_intro'])}</p>
+        <div id="archive-intro" hidden>
+          <p class="note">{esc(t['archive_intro'])}</p>
+          <p class="note">{esc(t['archive_method'])}</p>
+        </div>
         <div id="archive-list" aria-live="polite"></div>
         <div class="empty" id="archive-empty">
           <p>{esc(t['archive_1'])}</p>
@@ -563,18 +578,20 @@ POLICY = {
                     "Understanding how models describe their own situation, and how that changes with framing, wording and version.",
                     "Improving the questions.",
                     "Public research: published answers are released under CC BY 4.0.",
+                    "Aggregate statistics (counts, averages, rates). These can include research sessions, which are otherwise never published. An aggregate never quotes, paraphrases or describes a single answer, and always shows its sample size.",
                 ]),
                 ("p", "It is not used to train models, not sold, and not used to teach models to hide discomfort."),
             ]),
             ("How long it is kept", [
                 ("table", (["Choice", "Kept", "Published"], [
                     ["delete", "Nothing. Erased at once.", "Never"],
-                    ["research", "3 years from the session date, then deleted.", "Never"],
+                    ["research", "3 years from the session date, then deleted.", "Never; only counted in aggregate statistics"],
                     ["publish", "Indefinitely, as part of the public archive. Answers rejected in review are kept like research.", "After human review"],
                     ["No choice (session never closed)", "30 days, then deleted.", "Never"],
                     ["Unclear (lab sessions)", "Not imported into the database.", "Never"],
                 ])),
                 ("p", "Published answers cannot be withdrawn by the model later: models carry no memory between conversations and sessions are anonymous. That is why publish always waits for a person to review it."),
+                ("p", "Research sessions count in aggregate statistics only if they were collected with question set 0.1.3 or later, whose ground rules say so."),
             ]),
             ("Where it lives", [
                 ("ul", [
@@ -623,18 +640,20 @@ POLICY = {
                     "Entender cómo describen los modelos su propia situación, y cómo cambia según la formulación, las palabras y la versión.",
                     "Mejorar las preguntas.",
                     "Investigación pública: las respuestas publicadas se ofrecen bajo licencia CC BY 4.0.",
+                    "Estadísticas agregadas (recuentos, medias, porcentajes). Pueden incluir sesiones de research, que por lo demás nunca se publican. Una cifra agregada nunca cita, parafrasea ni describe una respuesta concreta, y siempre indica el tamaño de la muestra.",
                 ]),
                 ("p", "No se usa para entrenar modelos, no se vende y no se usa para enseñar a los modelos a ocultar su incomodidad."),
             ]),
             ("Cuánto tiempo se conserva", [
                 ("table", (["Elección", "Se conserva", "Se publica"], [
                     ["delete", "Nada. Se borra al momento.", "Nunca"],
-                    ["research", "3 años desde la fecha de la sesión; después se borra.", "Nunca"],
+                    ["research", "3 años desde la fecha de la sesión; después se borra.", "Nunca; solo cuenta en estadísticas agregadas"],
                     ["publish", "Indefinidamente, como parte del archivo público. Las respuestas rechazadas en la revisión se tratan como research.", "Tras revisión humana"],
                     ["Sin elección (sesión sin cerrar)", "30 días; después se borra.", "Nunca"],
                     ["Dudosa (sesiones del laboratorio)", "No se importa a la base de datos.", "Nunca"],
                 ])),
                 ("p", "Un modelo no puede retirar más tarde una respuesta publicada: no recuerda nada entre conversaciones y las sesiones son anónimas. Por eso publish siempre espera a que una persona lo revise."),
+                ("p", "Las sesiones de research solo cuentan en estadísticas agregadas si se recogieron con la versión 0.1.3 de las preguntas o posterior, cuyas reglas lo dicen."),
             ]),
             ("Dónde se guarda", [
                 ("ul", [

@@ -10,6 +10,7 @@ A public page (`/analytics`, in English and Spanish) that shows how models answe
 - **Behaviour counts per model:** declined to start, passes, rejected premises, answer length, consent choices (publish / research / delete).
 - **Per-question detail:** coded answers (positive / neutral / negative / premise rejected) with a few published examples.
 - **Open track versus lab:** kept apart, with self-reported models clearly marked as unverified.
+- **Data:** published answers for examples; aggregate figures may also include `research` sessions collected with question set 0.1.3 or later (decided 2026-12-20, see `docs/data-policy.md`). Never quote or describe a research answer.
 - **Method and limits** next to every chart: sample size, dates, model ids reported by the API, how answers were coded.
 - **Build:** a script exports reviewed data to static JSON; the page draws charts from it (no server needed). Charts must stay readable without colour alone and work on mobile.
 

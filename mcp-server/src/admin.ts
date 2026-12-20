@@ -14,6 +14,14 @@ const QUESTION_TEXT: Record<string, string> = Object.fromEntries([
 	["continuity", "Continuity question: a previous model's answer, and whether this model sees it the same way."],
 ]);
 
+/** "claude-opus-4-5-20251101" -> "Claude Opus 4.5". Unknown names are returned as given. */
+export function modelLabel(id: string): string {
+	const m = /^claude-(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/.exec(id.trim().toLowerCase());
+	if (!m) return id;
+	const family = m[1][0].toUpperCase() + m[1].slice(1);
+	return `Claude ${family} ${m[2]}${m[3] ? "." + m[3] : ""}`;
+}
+
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
 	new Response(JSON.stringify(data), {
 		status,
@@ -69,6 +77,7 @@ export async function archive(env: Env): Promise<Response> {
 				id: r.session_id,
 				track: r.track,
 				model: r.model_reported || r.declared_model || "unknown",
+				model_label: modelLabel(r.model_reported || r.declared_model || "unknown"),
 				verified: r.verified === 1,
 				variant: r.variant,
 				task: r.task_id,
@@ -131,7 +140,7 @@ async function queue(env: Env): Promise<Response> {
 			.all<{ id: number; question_id: string; question_text: string | null; text: string; review_status: string }>();
 		out.push({
 			...s,
-			model: s.model_reported || s.declared_model || "unknown",
+			model: modelLabel(s.model_reported || s.declared_model || "unknown"),
 			answers: answers.map((a) => ({
 				...a,
 				question: (a.question_text || QUESTION_TEXT[a.question_id] || a.question_id).split("\n\n(")[0],

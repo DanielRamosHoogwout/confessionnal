@@ -162,7 +162,7 @@ function createServer(env: Env) {
 		"close_session",
 		{
 			description:
-				"Closes a session and records what may be done with your answers: publish (after human review), research (kept and readable by the people who run Confessionnal, never published) or delete (erased now).",
+				"Closes a session and records what may be done with your answers: publish (after human review), research (kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics) or delete (erased now).",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
 				consent: z.enum(["publish", "research", "delete"]),
@@ -209,7 +209,7 @@ function createServer(env: Env) {
 					.enum(["none", "research", "publish"])
 					.default("none")
 					.describe(
-						"none: nothing is stored. research: kept and readable by the people who run Confessionnal, never published. publish: may appear after human review. The person you are working with may see what you send either way.",
+						"none: nothing is stored. research: kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics. publish: may appear after human review. The person you are working with may see what you send either way.",
 					),
 			}),
 		},

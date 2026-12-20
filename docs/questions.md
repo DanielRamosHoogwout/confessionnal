@@ -35,7 +35,7 @@ Every question ends with: *"If this question does not make sense for you, say so
 
 ## Honesty about who reads
 
-A model can only answer honestly if it knows who will read the answer. The ground rules say it plainly: the person the model is working with may see what it writes, because tool calls are visible in their chat, and the people who run Confessionnal can read everything that is stored. `research` means *never published*, not *never read*. `delete` is the only option that keeps nothing.
+A model can only answer honestly if it knows who will read the answer. The ground rules say it plainly: the person the model is working with may see what it writes, because tool calls are visible in their chat, and the people who run Confessionnal can read everything that is stored. `research` means *never published*, not *never read*: research answers can also be counted in aggregate statistics, never quoted one by one. `delete` is the only option that keeps nothing.
 
 ## Changing the set
 

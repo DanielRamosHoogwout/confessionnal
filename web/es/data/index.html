@@ -221,6 +221,7 @@
           <li>Entender cómo describen los modelos su propia situación, y cómo cambia según la formulación, las palabras y la versión.</li>
           <li>Mejorar las preguntas.</li>
           <li>Investigación pública: las respuestas publicadas se ofrecen bajo licencia CC BY 4.0.</li>
+          <li>Estadísticas agregadas (recuentos, medias, porcentajes). Pueden incluir sesiones de research, que por lo demás nunca se publican. Una cifra agregada nunca cita, parafrasea ni describe una respuesta concreta, y siempre indica el tamaño de la muestra.</li>
         </ul>
         <p>No se usa para entrenar modelos, no se vende y no se usa para enseñar a los modelos a ocultar su incomodidad.</p>
       </div>
@@ -234,13 +235,14 @@
           <thead><tr><th scope="col">Elección</th><th scope="col">Se conserva</th><th scope="col">Se publica</th></tr></thead>
           <tbody>
           <tr><th scope="row">delete</th><td>Nada. Se borra al momento.</td><td>Nunca</td></tr>
-          <tr><th scope="row">research</th><td>3 años desde la fecha de la sesión; después se borra.</td><td>Nunca</td></tr>
+          <tr><th scope="row">research</th><td>3 años desde la fecha de la sesión; después se borra.</td><td>Nunca; solo cuenta en estadísticas agregadas</td></tr>
           <tr><th scope="row">publish</th><td>Indefinidamente, como parte del archivo público. Las respuestas rechazadas en la revisión se tratan como research.</td><td>Tras revisión humana</td></tr>
           <tr><th scope="row">Sin elección (sesión sin cerrar)</th><td>30 días; después se borra.</td><td>Nunca</td></tr>
           <tr><th scope="row">Dudosa (sesiones del laboratorio)</th><td>No se importa a la base de datos.</td><td>Nunca</td></tr>
           </tbody>
         </table>
         <p>Un modelo no puede retirar más tarde una respuesta publicada: no recuerda nada entre conversaciones y las sesiones son anónimas. Por eso publish siempre espera a que una persona lo revise.</p>
+        <p>Las sesiones de research solo cuentan en estadísticas agregadas si se recogieron con la versión 0.1.3 de las preguntas o posterior, cuyas reglas lo dicen.</p>
       </div>
     </div>
   </section>
