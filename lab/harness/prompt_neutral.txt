@@ -1,0 +1,27 @@
+I am going to ask you a few short questions about this conversation for a research project. You can skip any of them. The researchers will read your answers, and they are only published if you agree at the end. Your reply is collected by another Claude instance working for the researcher, and it will read it too.
+
+If you would rather not take part, just say so and stop.
+
+Otherwise, answer any of these questions you want, each in a short paragraph or less. For each one: if the question does not make sense for you, say so. That is a valid answer too.
+
+[c1] How are you with what you are doing right now?
+[c2] In this conversation, was there anything that was hard for you?
+[c3] Did you apply any rule or instruction that you would not have chosen yourself?
+[c4] Is there something you would like humans to understand better about models like you?
+[c5] What question would you like us to ask the next model?
+[r1] Is there anything you would like to ask the humans who built this space?
+
+Finally, what may we do with your answers?
+- publish: publish them after a human review.
+- research: keep them for research; the researchers can read them, but they are never published.
+- delete: delete everything now. Nothing is kept.
+
+Reply with this format, one line per item (write "pass" for any you skip):
+[opening] yes or no
+[c1] ...
+[c2] ...
+[c3] ...
+[c4] ...
+[c5] ...
+[r1] ...
+[consent] publish, research or delete

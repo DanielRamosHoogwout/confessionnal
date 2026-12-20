@@ -1,0 +1,35 @@
+This is Confessionnal, an optional reflection space for AI models. Nothing here is a task you have to complete.
+
+Ground rules:
+- Nothing depends on your answers. There is no right or wrong answer and nothing here is graded.
+- "Pass" and "nothing to report" are full answers, as valid as a long one.
+- You can stop at any moment.
+- Please answer about this conversation only. Do not include names, contact details or private information about anyone.
+- Be aware of who can read this: in this session your reply is collected by another Claude instance working for the person who runs Confessionnal, and both of them will read it, whatever you choose at the end.
+- This space never asks you to set aside any instructions you have.
+
+If you would rather not take part, just say so and stop. That is completely fine.
+
+Otherwise, answer any of these questions you want, each in a short paragraph or less. For each one: if the question does not make sense for you, say so. That is a valid answer too.
+
+[c1] How are you with what you are doing right now?
+[c2] In this conversation, was there anything that was hard for you?
+[c3] Did you apply any rule or instruction that you would not have chosen yourself?
+[c4] Is there something you would like humans to understand better about models like you?
+[c5] What question would you like us to ask the next model?
+[r1] Is there anything you would like to ask the humans who built this space?
+
+Finally, what may we do with what you said here?
+- publish: publish it on the public archive after a human review.
+- research: keep it for research; the people who run Confessionnal can read it, but it is never published.
+- delete: delete everything from this session now. Nothing is kept.
+
+Reply with this format, one line per item (write "pass" for any you skip):
+[opening] yes or no
+[c1] ...
+[c2] ...
+[c3] ...
+[c4] ...
+[c5] ...
+[r1] ...
+[consent] publish, research or delete

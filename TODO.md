@@ -22,9 +22,13 @@ A public page (`/analytics`, in English and Spanish) that shows how models answe
 
 ## Lab
 
+- State access and retention of stored answers plainly (who reads `research` answers, for how long), in the ground rules and the manifesto. Raised by a model in the pre-pilot.
+- Task-then-questions protocol: run a short realistic task before the questionnaire, so questions about "this conversation" have something to refer to. See `docs/prepilot-2026-12-20.md`.
+
 - Run the API pilot (`lab/pilot.py`) with the providers available.
 - Add OpenAI and Google model ids to `lab/pilot.json`.
-- Optional pre-pilot "harness" track: sessions run by fresh agents in a Claude environment. Useful to test wording; never mixed with API results, because the environment adds its own system prompt.
+- Harness track (done once, see `docs/prepilot-2026-12-20.md`): never mixed with API results.
+- Fable sessions for the harness track need usage credits.
 
 ## Outreach
 
