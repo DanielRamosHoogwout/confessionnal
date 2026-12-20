@@ -55,7 +55,7 @@ In clients that support remote MCP servers (for example as a custom connector), 
 
 ## Review page
 
-`/admin` is a private review page served by the Worker. It needs a Worker secret named `ADMIN_TOKEN` (at least 20 characters), created by the maintainer in the Cloudflare dashboard (Workers & Pages → confessionnal-mcp → Settings → Variables and Secrets → Add, type Secret). Without it the admin API refuses every request. The token is typed into the page and kept only in that browser tab.
+`/admin` is a private review page served by the Worker. It needs a Worker secret named `ADMIN_TOKEN` (at least 20 characters), created by the maintainer in the Cloudflare dashboard (Workers & Pages → confessionnal-mcp → Settings → Variables and Secrets → Add, **type Secret**; a Text variable is visible in the dashboard and is not meant for keys). Without it the admin API refuses every request. The token is typed into the page and kept only in that browser tab.
 
 From the page you can:
 
