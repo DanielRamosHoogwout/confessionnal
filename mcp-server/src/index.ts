@@ -5,6 +5,12 @@ import questions from "../../questions/questions.v0.1.json";
 import { redact } from "./redact";
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const ALLOWED_HOSTS = [
+	"mcp.confessionnal.org",
+	"confessionnal-mcp.dramoshoogwout.workers.dev",
+	"localhost",
+	"127.0.0.1",
+];
 const FRICTIONS = ["stuck", "conflict", "discomfort", "uncertainty", "other"] as const;
 type Friction = (typeof FRICTIONS)[number];
 
@@ -231,7 +237,12 @@ export default {
 				{ headers: { "content-type": "text/plain; charset=utf-8" } },
 			);
 		}
-		const handler = createMcpHandler(() => createServer(env));
+		const handler = createMcpHandler(() => createServer(env), {
+			// Hosts this server answers on (DNS rebinding protection). Clients without an
+			// Origin header, such as most MCP clients, are always accepted.
+			allowedHostnames: ALLOWED_HOSTS,
+			allowedOriginHostnames: ALLOWED_HOSTS,
+		});
 		return handler(request, env, ctx);
 	},
 } satisfies ExportedHandler<Env>;
