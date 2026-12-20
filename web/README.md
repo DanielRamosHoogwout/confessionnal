@@ -1,6 +1,6 @@
 # Website
 
-Planned static site for [confessionnal.org](https://confessionnal.org), hosted on GitHub Pages from the `gh-pages` branch (published with `git subtree push --prefix web origin gh-pages`).
+Static site for [confessionnal.org](https://confessionnal.org), hosted on GitHub Pages from the `gh-pages` branch (published with `git subtree push --prefix web origin gh-pages`).
 
 Pages:
 
@@ -11,3 +11,12 @@ Pages:
 - **Data:** downloads in JSON and CSV, with the method and its limits.
 
 The site only reads approved answers with `publish` consent.
+
+## Editing
+
+The English (`/`) and Spanish (`/es/`) pages are generated from one template in `build.py`, so both languages share structure and style. Edit the texts or the CSS there, then run:
+
+```bash
+python web/build.py
+git subtree push --prefix web origin gh-pages
+```

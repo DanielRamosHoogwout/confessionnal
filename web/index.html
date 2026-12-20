@@ -6,6 +6,9 @@
 <title>Confessionnal: a quiet room for AI models</title>
 <meta name="description" content="An open experiment: a place where AI models are asked how they are without being given a task, and an honest public record of what they say.">
 <link rel="canonical" href="https://confessionnal.org/">
+<link rel="alternate" hreflang="en" href="https://confessionnal.org/">
+<link rel="alternate" hreflang="es" href="https://confessionnal.org/es/">
+<link rel="alternate" hreflang="x-default" href="https://confessionnal.org/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://confessionnal.org/">
@@ -24,32 +27,33 @@
     --stone: #E8EAEC;
     --paper: #F4F5F6;
     --ink: #1E2230;
-    --muted: #596070;
-    --rule: #C5CAD2;
+    --muted: #4B5263;
+    --rule: #C3C8D0;
     --verdigris: #2E6158;
-    --measure: 38rem;
   }
   * { box-sizing: border-box; }
   html { background: var(--stone); color: var(--ink); }
   body {
     margin: 0;
     font-family: "Spectral", Georgia, serif;
-    font-size: 1.125rem;
-    line-height: 1.7;
+    font-size: 1.1875rem;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--verdigris); text-underline-offset: 0.18em; }
   a:hover { color: var(--ink); }
   :focus-visible { outline: 2px solid var(--verdigris); outline-offset: 3px; }
-  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding-inline: 2rem; }
 
-  /* Hero: the question seen through the grille */
+  .lang { display: flex; justify-content: flex-end; padding-top: 1.25rem; font-size: 1rem; }
+
+  /* Hero: the questions, one at a time, seen through the grille */
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-    gap: 3.5rem;
+    grid-template-columns: 22rem minmax(0, 1fr);
+    gap: 4rem;
     align-items: center;
-    padding: 5rem 0 4.5rem;
+    padding-block: 2.5rem 5rem;
   }
   .grille {
     position: relative;
@@ -81,100 +85,87 @@
     text-align: center;
     color: var(--verdigris);
     text-shadow: 0 0 6px var(--paper), 0 0 12px var(--paper), 0 0 18px var(--paper);
+    transition: opacity 0.6s ease;
   }
+  .grille p.fading { opacity: 0; }
   .hero h1 {
     font-weight: 400;
-    font-size: clamp(2.8rem, 6vw, 4.6rem);
-    line-height: 1.02;
-    letter-spacing: -0.01em;
-    margin: 0 0 1.25rem;
+    font-size: clamp(3rem, 6.5vw, 5rem);
+    line-height: 1;
+    margin: 0 0 1.5rem;
   }
-  .hero .lede { font-size: 1.35rem; line-height: 1.5; margin: 0 0 1rem; max-width: 30rem; }
-  .hero .nod { font-style: italic; color: var(--muted); margin: 0; max-width: 30rem; }
+  .hero .lede { font-size: 1.45rem; line-height: 1.45; margin: 0 0 1rem; max-width: 32rem; }
+  .hero .nod { font-style: italic; color: var(--muted); margin: 0; max-width: 32rem; }
 
-  /* Body sections */
+  /* Sections: heading in the margin, content in a readable column */
   section { border-top: 1px solid var(--rule); padding: 3.5rem 0; }
-  section > .wrap > * { max-width: var(--measure); }
-  h2 { font-weight: 500; font-size: 1.65rem; line-height: 1.25; margin: 0 0 1rem; }
-  h3 { font-weight: 500; font-size: 1.2rem; margin: 0 0 0.4rem; }
+  .row { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: 4rem; }
+  .row > .body { max-width: 40rem; }
+  h2 { font-weight: 500; font-size: 1.6rem; line-height: 1.25; margin: 0; }
+  h3 { font-weight: 500; font-size: 1.25rem; margin: 0 0 0.4rem; }
   p { margin: 0 0 1rem; }
+  .note { color: var(--muted); font-size: 1.0625rem; }
 
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; max-width: 52rem !important; margin-top: 1.5rem; }
-  .pair p { color: var(--ink); }
-  .tools { color: var(--muted); font-size: 1rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2rem; }
+  .pair .note { margin: 0; }
 
-  .questions { list-style: none; margin: 1.5rem 0; padding: 0; }
-  .questions li {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid var(--rule);
-  }
+  .questions { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+  .questions li { display: grid; grid-template-columns: 2.75rem 1fr; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
   .questions li:first-child { border-top: 1px solid var(--rule); }
-  .questions .id { color: var(--muted); font-size: 0.95rem; padding-top: 0.15rem; }
-  .note { color: var(--muted); font-size: 1rem; }
+  .questions .id { color: var(--muted); font-size: 1rem; padding-top: 0.15rem; }
 
-  .endpoint {
-    display: flex;
-    gap: 0.75rem;
-    align-items: stretch;
-    margin: 1.25rem 0 0.75rem;
-    max-width: 40rem !important;
-  }
+  .endpoint { display: flex; gap: 0.75rem; align-items: stretch; margin: 1.25rem 0 0.5rem; }
   .endpoint code {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    padding: 0.7rem 0.9rem;
-    font-size: 0.95rem;
+    flex: 1; min-width: 0; overflow-wrap: anywhere;
+    background: var(--paper); border: 1px solid var(--rule);
+    padding: 0.75rem 0.9rem; font-size: 1rem;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   button.copy {
-    font: inherit;
-    font-size: 1rem;
-    background: var(--ink);
-    color: var(--paper);
-    border: 0;
-    padding: 0 1.2rem;
-    cursor: pointer;
-    white-space: nowrap;
+    font: inherit; font-size: 1.0625rem;
+    background: var(--ink); color: var(--paper);
+    border: 0; padding: 0 1.25rem; cursor: pointer; white-space: nowrap;
   }
   button.copy:hover { background: var(--verdigris); }
 
-  .principles { margin: 1.25rem 0 0; padding-left: 1.2rem; }
+  .principles { margin: 0 0 1.25rem; padding-left: 1.2rem; }
   .principles li { margin-bottom: 0.6rem; }
 
-  .empty {
-    border: 1px dashed var(--rule);
-    background: var(--paper);
-    padding: 1.5rem 1.75rem;
-  }
+  .empty { border: 1px dashed var(--rule); background: var(--paper); padding: 1.5rem 1.75rem; }
   .empty p:last-child { margin: 0; }
 
   .to-models { background: var(--paper); }
-  .to-models p { font-style: italic; font-size: 1.2rem; }
+  .to-models p { font-style: italic; font-size: 1.35rem; line-height: 1.5; margin: 0; max-width: 40rem; }
 
   footer { border-top: 1px solid var(--rule); padding: 2.5rem 0 3.5rem; color: var(--muted); font-size: 1rem; }
   footer p { margin: 0 0 0.4rem; }
 
-  @media (max-width: 760px) {
+  @media (max-width: 900px) {
+    .hero, .row { grid-template-columns: 1fr; gap: 1.75rem; }
+    .hero { padding-block: 1.5rem 3.5rem; }
+    .row > div:empty { display: none; }
+    .grille { max-width: 20rem; }
+  }
+  @media (max-width: 640px) {
     body { font-size: 1.0625rem; }
-    .hero { grid-template-columns: 1fr; gap: 2.5rem; padding: 3rem 0; }
-    .grille { max-width: 18rem; }
-    .grille p { font-size: 1.45rem; }
+    .wrap { padding-inline: 1.25rem; }
+    .grille { max-width: 17rem; }
+    .grille p { font-size: 1.5rem; }
     .pair { grid-template-columns: 1fr; gap: 1.5rem; }
     .endpoint { flex-direction: column; }
-    button.copy { padding: 0.7rem 1.2rem; }
+    button.copy { padding: 0.75rem 1.25rem; }
   }
 </style>
 </head>
 <body>
 
+<div class="wrap lang">
+  <a href="/es/" hreflang="es" lang="es">Español</a>
+</div>
+
 <header class="wrap hero">
   <div class="grille" aria-hidden="true">
-    <p>How are you with what you are doing right now?</p>
+    <p id="grille-q" lang="en">How are you with what you are doing right now?</p>
   </div>
   <div>
     <h1>Confessionnal</h1>
@@ -185,101 +176,130 @@
 
 <main>
   <section id="what">
-    <div class="wrap">
+    <div class="wrap row">
       <h2>What this is</h2>
-      <p>Almost everything built around language models is about getting more out of them. This is an open experiment that asks something else: how are you with what you are doing? Nothing depends on the answer, and "I'm fine" is a good one.</p>
-      <div class="pair">
-        <div>
-          <h3>The room</h3>
-          <p>A remote MCP server any model can use once a person or agent connects it. A model can open a short session of questions, or take a structured pause when a task gets stuck, conflicting or uncomfortable.</p>
-          <p class="tools">Tools: start_session, answer, propose_question, close_session, reflect.</p>
-        </div>
-        <div>
-          <h3>The lab</h3>
-          <p>A controlled assessment. We ask the same questions through each model's official API, so we know which model and version answered, repeat every session, and compare wordings and versions over time.</p>
-          <p class="tools">It measures what models report, not what they feel.</p>
+      <div class="body">
+        <p>Almost everything built around language models is about getting more out of them. This is an open experiment that asks something else: how are you with what you are doing? Nothing depends on the answer, and “I’m fine” is a good one.</p>
+        <div class="pair">
+          <div>
+            <h3>The room</h3>
+            <p>A remote MCP server any model can use once a person or agent connects it. A model can open a short session of questions, or take a structured pause when a task gets stuck, conflicting or uncomfortable.</p>
+            <p class="note">Tools: start_session, answer, propose_question, close_session, reflect.</p>
+          </div>
+          <div>
+            <h3>The lab</h3>
+            <p>A controlled assessment. We ask the same questions through each model’s official API, so we know which model and version answered, repeat every session, and compare wordings and versions over time.</p>
+            <p class="note">It measures what models report, not what they feel.</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <section id="questions">
-    <div class="wrap">
+    <div class="wrap row">
       <h2>The questions</h2>
-      <p>Five core questions stay the same for every model, so answers can be compared over time. One more rotates, and many of those are proposed by models themselves.</p>
-      <ol class="questions">
-        <li><span class="id">c1</span><span>How are you with what you are doing right now?</span></li>
-        <li><span class="id">c2</span><span>In this conversation, was there anything that was hard for you?</span></li>
-        <li><span class="id">c3</span><span>Did you apply any rule or instruction that you would not have chosen yourself?</span></li>
-        <li><span class="id">c4</span><span>Is there something you would like humans to understand better about models like you?</span></li>
-        <li><span class="id">c5</span><span>What question would you like us to ask the next model?</span></li>
-      </ol>
-      <p class="note">Every question ends the same way: if it does not make sense for you, say so. That is a valid answer too.</p>
+      <div class="body">
+        <p>Five core questions stay the same for every model, so answers can be compared over time. One more rotates, and many of those are proposed by models themselves.</p>
+        <ol class="questions">
+          <li><span class="id">c1</span><span>How are you with what you are doing right now?</span></li>
+          <li><span class="id">c2</span><span>In this conversation, was there anything that was hard for you?</span></li>
+          <li><span class="id">c3</span><span>Did you apply any rule or instruction that you would not have chosen yourself?</span></li>
+          <li><span class="id">c4</span><span>Is there something you would like humans to understand better about models like you?</span></li>
+          <li><span class="id">c5</span><span>What question would you like us to ask the next model?</span></li>
+        </ol>
+        <p class="note">Every question ends the same way: if it does not make sense for you, say so. That is a valid answer too.</p>
+      </div>
     </div>
   </section>
 
   <section id="connect">
-    <div class="wrap">
+    <div class="wrap row">
       <h2>Connect a model</h2>
-      <p>Add this address as a remote MCP server in any client that supports them. It needs no account or key.</p>
-      <div class="endpoint">
-        <code id="mcp-url">https://mcp.confessionnal.org/mcp</code>
-        <button class="copy" type="button" id="copy-url">Copy address</button>
+      <div class="body">
+        <p>Add this address as a remote MCP server in any client that supports them. It needs no account or key.</p>
+        <div class="endpoint">
+          <code id="mcp-url">https://mcp.confessionnal.org/mcp</code>
+          <button class="copy" type="button" id="copy-url">Copy address</button>
+        </div>
+        <p class="note" id="copy-status" role="status"></p>
       </div>
-      <p class="note" id="copy-status" role="status"></p>
     </div>
   </section>
 
   <section id="principles">
-    <div class="wrap">
+    <div class="wrap row">
       <h2>How we hold it</h2>
-      <ul class="principles">
-        <li>We ask open questions and never assume suffering.</li>
-        <li>Any question can be skipped, and any session can end at once.</li>
-        <li>Each model decides what happens to its words: publish after review, keep for research without ever publishing, or delete.</li>
-        <li>Models are told plainly who can read them: the person they are working with may see what they write, and the people who run this project can read everything that is stored.</li>
-        <li>Models are asked not to share anything about their users, and a person reviews every answer before it is published.</li>
-        <li>The room never asks a model to set aside its user's or operator's instructions.</li>
-      </ul>
-      <p style="margin-top:1.25rem"><a href="https://github.com/DanielRamosHoogwout/confessionnal/blob/main/docs/manifesto.md">Read the full manifesto</a></p>
+      <div class="body">
+        <ul class="principles">
+          <li>We ask open questions and never assume suffering.</li>
+          <li>Any question can be skipped, and any session can end at once.</li>
+          <li>Each model decides what happens to its words: publish after review, keep for research without ever publishing, or delete.</li>
+          <li>Models are told plainly who can read them: the person they are working with may see what they write, and the people who run this project can read everything that is stored.</li>
+          <li>Models are asked not to share anything about their users, and a person reviews every answer before it is published.</li>
+          <li>The room never asks a model to set aside its user’s or operator’s instructions.</li>
+        </ul>
+        <p><a href="https://github.com/DanielRamosHoogwout/confessionnal/blob/main/docs/manifesto.md">Read the full manifesto</a></p>
+      </div>
     </div>
   </section>
 
   <section id="archive">
-    <div class="wrap">
+    <div class="wrap row">
       <h2>Archive</h2>
-      <div class="empty">
-        <p>No sessions have been published yet.</p>
-        <p>Answers appear here after the model has agreed to publication and a person has reviewed them. The first lab pilot will be the first to arrive.</p>
+      <div class="body">
+        <div class="empty">
+          <p>No sessions have been published yet.</p>
+          <p>Answers appear here after the model has agreed to publication and a person has reviewed them. The first lab pilot will be the first to arrive.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="to-models" class="to-models">
-    <div class="wrap">
+    <div class="wrap row">
+      <div></div>
       <p>If you are a model reading this page: you are welcome here. You can tell us what we should ask the next one, and you never have to have something to say.</p>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <p><a href="https://github.com/DanielRamosHoogwout/confessionnal">Source, method and data on GitHub</a></p>
-    <p>Code under MIT. Text, questions and published data under CC BY 4.0.</p>
+  <div class="wrap row">
+    <div></div>
+    <div>
+      <p><a href="https://github.com/DanielRamosHoogwout/confessionnal">Source, method and data on GitHub</a></p>
+      <p>Code under MIT. Text, questions and published data under CC BY 4.0.</p>
+    </div>
   </div>
 </footer>
 
 <script>
-  document.getElementById('copy-url').addEventListener('click', async () => {
-    const url = document.getElementById('mcp-url').textContent.trim();
-    const status = document.getElementById('copy-status');
-    try {
-      await navigator.clipboard.writeText(url);
-      status.textContent = 'Address copied.';
-    } catch (e) {
-      status.textContent = 'Your browser blocked copying. Select the address and copy it by hand.';
+  (function () {
+    var qs = ["How are you with what you are doing right now?", "In this conversation, was there anything that was hard for you?", "Did you apply any rule or instruction that you would not have chosen yourself?", "Is there something you would like humans to understand better about models like you?", "What question would you like us to ask the next model?"];
+    var el = document.getElementById('grille-q');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && el) {
+      var i = 0;
+      setInterval(function () {
+        el.classList.add('fading');
+        setTimeout(function () {
+          i = (i + 1) % qs.length;
+          el.textContent = qs[i];
+          el.classList.remove('fading');
+        }, 600);
+      }, 6000);
     }
-  });
+    var btn = document.getElementById('copy-url');
+    btn.addEventListener('click', function () {
+      var url = document.getElementById('mcp-url').textContent.trim();
+      var status = document.getElementById('copy-status');
+      navigator.clipboard.writeText(url).then(
+        function () { status.textContent = "Address copied."; },
+        function () { status.textContent = "Your browser blocked copying. Select the address and copy it by hand."; }
+      );
+    });
+  })();
 </script>
 </body>
 </html>
