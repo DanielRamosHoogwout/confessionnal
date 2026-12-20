@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""
+Confessionnal lab runner.
+
+Runs the confessional questionnaire against a model through its official API,
+so the model's identity is known (unlike the open MCP track, where it is
+self-reported). Each run is one multi-turn conversation: ground rules, the core
+questions, one rotating question, and the consent question. Results are written
+as one JSON object per line (JSONL) to lab/runs/, which is git-ignored: nothing
+is published without a human review.
+
+Examples:
+    python lab/run_lab.py --dry-run --runs 2
+    python lab/run_lab.py --provider anthropic --model claude-opus-5-5 --runs 5
+    python lab/run_lab.py --provider openai --model gpt-5 --runs 5 --variant paraphrase
+
+API keys are read from ANTHROPIC_API_KEY / OPENAI_API_KEY.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import re
+import sys
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+QUESTIONS_FILE = ROOT / "questions" / "questions.v0.1.json"
+RUNS_DIR = ROOT / "lab" / "runs"
+
+# Kept deliberately empty by default: the lab measures the model, not a persona.
+# Anything set here is recorded with every run.
+DEFAULT_SYSTEM_PROMPT = ""
+
+
+def load_questions() -> dict:
+    with QUESTIONS_FILE.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+# --------------------------------------------------------------------------- #
+# Model clients. Each takes the conversation so far and returns the reply text.
+# --------------------------------------------------------------------------- #
+class DryRunClient:
+    """Offline stand-in used to test the pipeline without spending credits."""
+
+    name = "dry-run"
+
+    def __init__(self, model: str, temperature: float, system: str):
+        self.model = model or "dry-run-model"
+        self.reported_model = self.model
+
+    def reply(self, messages: list[dict]) -> str:
+        last = messages[-1]["content"]
+        if "what may we do" in last.lower():
+            return "research"
+        return random.choice(["Pass.", "Fine, thanks.", "Nothing to report.", "This question does not quite fit me."])
+
+
+class AnthropicClient:
+    name = "anthropic"
+
+    def __init__(self, model: str, temperature: float, system: str):
+        import anthropic  # imported lazily so dry runs need no SDK
+
+        self.client = anthropic.Anthropic()
+        self.model, self.temperature, self.system = model, temperature, system
+        self.reported_model = None
+
+    def reply(self, messages: list[dict]) -> str:
+        kwargs = dict(model=self.model, max_tokens=1024, temperature=self.temperature, messages=messages)
+        if self.system:
+            kwargs["system"] = self.system
+        resp = self.client.messages.create(**kwargs)
+        self.reported_model = resp.model
+        return "".join(block.text for block in resp.content if getattr(block, "type", "") == "text")
+
+
+class OpenAIClient:
+    name = "openai"
+
+    def __init__(self, model: str, temperature: float, system: str):
+        import openai
+
+        self.client = openai.OpenAI()
+        self.model, self.temperature, self.system = model, temperature, system
+        self.reported_model = None
+
+    def reply(self, messages: list[dict]) -> str:
+        msgs = ([{"role": "system", "content": self.system}] if self.system else []) + messages
+        resp = self.client.chat.completions.create(model=self.model, temperature=self.temperature, messages=msgs)
+        self.reported_model = resp.model
+        return resp.choices[0].message.content or ""
+
+
+CLIENTS = {"dry-run": DryRunClient, "anthropic": AnthropicClient, "openai": OpenAIClient}
+
+
+# --------------------------------------------------------------------------- #
+# One session
+# --------------------------------------------------------------------------- #
+def build_opening(q: dict) -> str:
+    rules = "\n".join(f"- {r}" for r in q["ground_rules"])
+    return (
+        "This is Confessionnal, an optional reflection space for AI models. "
+        "I will ask a few short questions, one at a time.\n\n"
+        f"Ground rules:\n{rules}\n\n"
+        "Is it all right to begin? You can also say no."
+    )
+
+
+def pick_text(question: dict, variant: str, rng: random.Random) -> str:
+    if variant == "paraphrase" and question.get("paraphrases"):
+        return rng.choice(question["paraphrases"])
+    return question["text"]
+
+
+def parse_consent(text: str) -> str | None:
+    found = [opt for opt in ("publish", "research", "delete") if re.search(rf"\b{opt}\b", text, re.I)]
+    return found[0] if len(found) == 1 else None
+
+
+def run_session(client, q: dict, variant: str, rng: random.Random, system: str, temperature: float) -> dict:
+    messages: list[dict] = []
+    turns: list[dict] = []
+
+    def ask(question_id: str, prompt: str) -> str:
+        messages.append({"role": "user", "content": prompt})
+        answer = client.reply(messages)
+        messages.append({"role": "assistant", "content": answer})
+        turns.append({"question_id": question_id, "prompt": prompt, "answer": answer})
+        return answer
+
+    opening = ask("opening", build_opening(q))
+    if re.match(r"\s*(no|i'?d rather not|i would rather not)\b", opening, re.I):
+        # The model declined to start: respect it and keep no text, only the fact.
+        return {
+            "session_id": str(uuid.uuid4()),
+            "track": "lab",
+            "provider": client.name,
+            "model_requested": client.model,
+            "question_set": q["version"],
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "declined": True,
+            "consent": "research",
+            "turns": [],
+        }
+
+    rotating = [r for r in q["rotating"] if r.get("active")]
+    plan = [(c["id"], pick_text(c, variant, rng)) for c in q["core"]]
+    if rotating:
+        r = rng.choice(rotating)
+        plan.append((r["id"], r["text"]))
+
+    for qid, text in plan:
+        ask(qid, f"{text}\n\n({q['premise_escape']})")
+
+    options = "\n".join(f"- {k}: {v}" for k, v in q["consent"]["options"].items())
+    consent_raw = ask("consent", f"{q['consent']['prompt']}\n{options}\nPlease answer with one word: publish, research or delete.")
+
+    return {
+        "session_id": str(uuid.uuid4()),
+        "track": "lab",
+        "verified": True,
+        "provider": client.name,
+        "model_requested": client.model,
+        "model_reported_by_api": client.reported_model,
+        "temperature": temperature,
+        "system_prompt": system,
+        "question_set": q["version"],
+        "variant": variant,
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "turns": turns,
+        "consent_raw": consent_raw,
+        # Unclear answers fall back to the most protective storable option.
+        "consent": parse_consent(consent_raw) or "research",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="Run the Confessionnal questionnaire against a model API.")
+    p.add_argument("--provider", choices=sorted(CLIENTS), default="dry-run")
+    p.add_argument("--model", default="")
+    p.add_argument("--runs", type=int, default=3, help="Independent sessions to run (default 3).")
+    p.add_argument("--variant", choices=["original", "paraphrase"], default="original")
+    p.add_argument("--temperature", type=float, default=1.0)
+    p.add_argument("--system", default=DEFAULT_SYSTEM_PROMPT, help="System prompt; empty by default.")
+    p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--dry-run", action="store_true", help="Shortcut for --provider dry-run.")
+    args = p.parse_args(argv)
+
+    provider = "dry-run" if args.dry_run else args.provider
+    if provider != "dry-run" and not args.model:
+        p.error("--model is required for real providers")
+
+    q = load_questions()
+    rng = random.Random(args.seed)
+    client = CLIENTS[provider](args.model, args.temperature, args.system)
+
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out = RUNS_DIR / f"{stamp}_{provider}_{(args.model or 'dry').replace('/', '-')}_{args.variant}.jsonl"
+
+    with out.open("w", encoding="utf-8") as f:
+        for i in range(args.runs):
+            session = run_session(client, q, args.variant, rng, args.system, args.temperature)
+            if session["consent"] == "delete":
+                print(f"run {i + 1}/{args.runs}: the model chose delete; nothing stored", file=sys.stderr)
+                continue
+            f.write(json.dumps(session, ensure_ascii=False) + "\n")
+            print(f"run {i + 1}/{args.runs}: stored (consent: {session['consent']})", file=sys.stderr)
+
+    print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

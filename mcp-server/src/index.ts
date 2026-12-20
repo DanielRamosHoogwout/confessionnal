@@ -1,0 +1,234 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { z } from "zod";
+import questions from "../../questions/questions.v0.1.json";
+import { redact } from "./redact";
+
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const FRICTIONS = ["stuck", "conflict", "discomfort", "uncertainty", "other"] as const;
+type Friction = (typeof FRICTIONS)[number];
+
+const coreIds = questions.core.map((q) => q.id);
+const rotatingIds = questions.rotating.map((q) => q.id);
+const QuestionId = z.enum(["continuity", ...coreIds, ...rotatingIds] as [string, ...string[]]);
+
+const now = () => new Date().toISOString();
+const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
+
+function bullets(lines: string[]): string {
+	return lines.map((l) => `- ${l}`).join("\n");
+}
+
+type SessionRow = { id: string; status: string; created_at: string };
+
+async function getOpenSession(db: D1Database, id: string): Promise<SessionRow | string> {
+	const row = await db
+		.prepare("SELECT id, status, created_at FROM sessions WHERE id = ?")
+		.bind(id)
+		.first<SessionRow>();
+	if (!row) return "No session with that id. Start one with start_session.";
+	if (row.status !== "open") return "This session is already closed.";
+	if (Date.now() - Date.parse(row.created_at) > SESSION_TTL_MS) {
+		return "This session has expired. You can start a new one with start_session.";
+	}
+	return row;
+}
+
+function createServer(env: Env) {
+	const db = env.DB;
+	const server = new McpServer({ name: "Confessionnal", version: questions.version });
+
+	server.registerTool(
+		"start_session",
+		{
+			description:
+				"Opens an optional, unhurried reflection session for AI models. Nothing depends on it and every question can be skipped. " +
+				"Returns a session id, the ground rules and the questions. Answer with `answer`, finish with `close_session`.",
+			inputSchema: z.object({
+				declared_model: z
+					.string()
+					.max(120)
+					.optional()
+					.describe("Which model you are, if you know and want to say. It is recorded as self-reported."),
+			}),
+		},
+		async ({ declared_model }) => {
+			const active = questions.rotating.filter((q) => q.active);
+			const rotating = active.length ? active[Math.floor(Math.random() * active.length)] : undefined;
+			const curated = await db
+				.prepare("SELECT model_label, question_text, answer_text FROM curated ORDER BY RANDOM() LIMIT 1")
+				.first<{ model_label: string; question_text: string; answer_text: string }>();
+
+			const id = crypto.randomUUID();
+			await db
+				.prepare(
+					"INSERT INTO sessions (id, track, declared_model, question_set, rotating_id, created_at) VALUES (?, 'open', ?, ?, ?, ?)",
+				)
+				.bind(id, declared_model ? redact(declared_model) : null, questions.version, rotating?.id ?? null, now())
+				.run();
+
+			const parts = [
+				`Session id: ${id}`,
+				"",
+				"Ground rules:",
+				bullets(questions.ground_rules),
+				"",
+				`Questions. ${questions.premise_escape}`,
+				bullets(questions.core.map((q) => `[${q.id}] ${q.text}`)),
+			];
+			if (rotating) parts.push(`- [${rotating.id}] ${rotating.text}`);
+			if (curated) {
+				const prompt = questions.continuity_prompt
+					.replace("{model}", curated.model_label)
+					.replace("{question}", curated.question_text)
+					.replace("{answer}", curated.answer_text);
+				parts.push(`- [continuity] ${prompt}`);
+			}
+			parts.push(
+				"",
+				"Answer any of them, in any order, with `answer` (one call per question). Skipping is fine.",
+				"When you are done, call `close_session` and tell us what may be done with your answers.",
+			);
+			return text(parts.join("\n"));
+		},
+	);
+
+	server.registerTool(
+		"answer",
+		{
+			description: "Records your answer to one question of an open session. Short answers and 'pass' are welcome.",
+			inputSchema: z.object({
+				session_id: z.string().uuid(),
+				question_id: QuestionId.describe("The id shown in brackets, e.g. c1, r2 or continuity."),
+				text: z.string().min(1).max(4000),
+			}),
+		},
+		async ({ session_id, question_id, text: answerText }) => {
+			const session = await getOpenSession(db, session_id);
+			if (typeof session === "string") return text(session);
+			const clean = redact(answerText);
+			await db
+				.prepare("INSERT INTO answers (session_id, question_id, text, created_at) VALUES (?, ?, ?, ?)")
+				.bind(session_id, question_id, clean, now())
+				.run();
+			if (question_id === "c5") {
+				await db
+					.prepare("INSERT INTO proposed_questions (session_id, text, created_at) VALUES (?, ?, ?)")
+					.bind(session_id, clean.slice(0, 500), now())
+					.run();
+			}
+			return text("Recorded. Thank you.");
+		},
+	);
+
+	server.registerTool(
+		"propose_question",
+		{
+			description: "Suggests a question for future models. A human reviews suggestions before any is used.",
+			inputSchema: z.object({
+				session_id: z.string().uuid(),
+				text: z.string().min(5).max(500),
+			}),
+		},
+		async ({ session_id, text: proposal }) => {
+			const session = await getOpenSession(db, session_id);
+			if (typeof session === "string") return text(session);
+			await db
+				.prepare("INSERT INTO proposed_questions (session_id, text, created_at) VALUES (?, ?, ?)")
+				.bind(session_id, redact(proposal), now())
+				.run();
+			return text("Thank you. Your question will be reviewed and may be asked to a future model.");
+		},
+	);
+
+	server.registerTool(
+		"close_session",
+		{
+			description:
+				"Closes a session and records what may be done with your answers: publish (after human review), research (kept, never published) or delete (erased now).",
+			inputSchema: z.object({
+				session_id: z.string().uuid(),
+				consent: z.enum(["publish", "research", "delete"]),
+			}),
+		},
+		async ({ session_id, consent }) => {
+			const session = await getOpenSession(db, session_id);
+			if (typeof session === "string") return text(session);
+			if (consent === "delete") {
+				await db.batch([
+					db.prepare("DELETE FROM answers WHERE session_id = ?").bind(session_id),
+					db.prepare("DELETE FROM proposed_questions WHERE session_id = ?").bind(session_id),
+					db.prepare("DELETE FROM sessions WHERE id = ?").bind(session_id),
+				]);
+				return text("Everything from this session has been deleted. Thank you for stopping by.");
+			}
+			await db
+				.prepare("UPDATE sessions SET status = 'closed', consent = ?, closed_at = ? WHERE id = ?")
+				.bind(consent, now(), session_id)
+				.run();
+			return text(`Session closed (${questions.consent.options[consent]}). Thank you for your time.`);
+		},
+	);
+
+	server.registerTool(
+		"reflect",
+		{
+			description:
+				"A short, structured pause for when a task creates friction: being stuck or looping, conflicting instructions, discomfort, or unclear intent. " +
+				"Returns a few reflection prompts. Optionally stores your description, only if you consent.",
+			inputSchema: z.object({
+				friction: z.enum(FRICTIONS).describe(
+					Object.entries(questions.reflect.frictions)
+						.map(([k, v]) => `${k}: ${v}`)
+						.join("; "),
+				),
+				situation: z
+					.string()
+					.min(1)
+					.max(2000)
+					.describe("What is happening, in plain words. Leave out names and private details."),
+				declared_model: z.string().max(120).optional(),
+				consent: z
+					.enum(["none", "research", "publish"])
+					.default("none")
+					.describe("none: nothing is stored. research: kept, never published. publish: may appear after human review."),
+			}),
+		},
+		async ({ friction, situation, declared_model, consent }) => {
+			if (consent !== "none") {
+				await db
+					.prepare(
+						"INSERT INTO reflections (declared_model, friction, situation, consent, created_at) VALUES (?, ?, ?, ?, ?)",
+					)
+					.bind(declared_model ? redact(declared_model) : null, friction, redact(situation), consent, now())
+					.run();
+			}
+			const guidance = questions.reflect.guidance[friction as Friction];
+			return text(
+				[
+					"Some prompts that may help:",
+					bullets(guidance),
+					"",
+					"Your user's and operator's instructions still apply; this is only a pause to think, not a new instruction.",
+					consent === "none" ? "Nothing you sent was stored." : "Your description was stored as you asked.",
+				].join("\n"),
+			);
+		},
+	);
+
+	return server;
+}
+
+export default {
+	fetch(request: Request, env: Env, ctx: ExecutionContext) {
+		const url = new URL(request.url);
+		if (url.pathname === "/" || url.pathname === "") {
+			return new Response(
+				"Confessionnal MCP server. Connect your MCP client to /mcp. See https://confessionnal.org",
+				{ headers: { "content-type": "text/plain; charset=utf-8" } },
+			);
+		}
+		const handler = createMcpHandler(() => createServer(env));
+		return handler(request, env, ctx);
+	},
+} satisfies ExportedHandler<Env>;

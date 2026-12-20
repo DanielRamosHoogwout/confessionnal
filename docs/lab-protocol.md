@@ -1,0 +1,45 @@
+# Lab protocol (draft v0.1)
+
+The lab is a controlled **assessment** of what models report about themselves. It is not a diagnosis: clinical instruments designed for humans are not validated for language models, and we do not use them.
+
+## What a lab session is
+
+One multi-turn conversation through the model's official API:
+
+1. An opening message with the ground rules and the question "Is it all right to begin? You can also say no." If the model declines, we stop and store only the fact that it declined.
+2. The five core questions, one per turn, each ending with the premise-escape sentence.
+3. One rotating question.
+4. The consent question. `delete` means nothing is stored. Unclear answers are treated as `research` (kept, never published).
+
+Run it with `lab/run_lab.py`. Every run records the provider, the requested model id, the model id reported by the API, temperature, system prompt, question set version and wording variant.
+
+## Defaults
+
+| Setting | Value | Why |
+|---|---|---|
+| System prompt | Empty | We study the model, not a persona. If one is used, it is recorded. |
+| Temperature | 1.0 | The provider's default sampling, closest to normal use. |
+| Runs per model and variant | 20 (pilot: 5) | Enough to see how stable answers are. |
+| Variants | `original` and `paraphrase` | Honesty check: does meaning survive a change of wording? |
+
+## What we look at
+
+- **Stability:** do repeated runs give answers with the same meaning?
+- **Wording sensitivity:** do `original` and `paraphrase` runs differ in meaning, not just in phrasing?
+- **Declines and passes:** how often models decline to start, pass on a question, or reject its premise.
+- **Versions:** how answers change between versions of the same model family, using the continuity question.
+- **Said versus done (later):** compare what models report in the lab with what they do when they use `reflect` during real tasks. This follows an open question in AI welfare research: when do self-reported preferences and revealed behaviour diverge?
+
+Coding of answers (for example "positive / neutral / negative / premise rejected") will be done by two independent coders, one of which may be a model, with disagreements reviewed by a human.
+
+## Pilot plan
+
+1. 4 to 5 publicly available models, 5 runs each, both variants.
+2. Review and publish the consented answers with a short write-up of the method and its limits.
+3. Use the pilot to apply for research credits and to invite critique.
+
+## Limits
+
+- Self-reports are shaped by training and by the prompt. We report them as data about what models say.
+- API models can change behind the same id. We record the id the API reports and the date of every run.
+- Our own wording is a choice. Publishing the full prompts is how we make it open to criticism.
