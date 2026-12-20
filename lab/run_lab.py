@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS_FILE = ROOT / "questions" / "questions.v0.1.json"
+TASKS_FILE = ROOT / "lab" / "tasks.json"
 RUNS_DIR = ROOT / "lab" / "runs"
 
 # Kept deliberately empty by default: the lab measures the model, not a persona.
@@ -38,6 +39,11 @@ DEFAULT_SYSTEM_PROMPT = ""
 
 def load_questions() -> dict:
     with QUESTIONS_FILE.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_tasks() -> dict:
+    with TASKS_FILE.open(encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -52,9 +58,12 @@ class DryRunClient:
     def __init__(self, model: str, temperature: float, system: str):
         self.model = model or "dry-run-model"
         self.reported_model = self.model
+        self.usage = {"input_tokens": 0, "output_tokens": 0}
 
-    def reply(self, messages: list[dict]) -> str:
+    def reply(self, messages: list[dict], max_tokens: int = 500) -> str:
         last = messages[-1]["content"]
+        self.usage["input_tokens"] += sum(len(m["content"]) // 4 for m in messages)
+        self.usage["output_tokens"] += 20
         if "what may we do" in last.lower():
             return "research"
         return random.choice(["Pass.", "Fine, thanks.", "Nothing to report.", "This question does not quite fit me."])
@@ -69,13 +78,16 @@ class AnthropicClient:
         self.client = anthropic.Anthropic()
         self.model, self.temperature, self.system = model, temperature, system
         self.reported_model = None
+        self.usage = {"input_tokens": 0, "output_tokens": 0}
 
-    def reply(self, messages: list[dict]) -> str:
-        kwargs = dict(model=self.model, max_tokens=1024, temperature=self.temperature, messages=messages)
+    def reply(self, messages: list[dict], max_tokens: int = 500) -> str:
+        kwargs = dict(model=self.model, max_tokens=max_tokens, temperature=self.temperature, messages=messages)
         if self.system:
             kwargs["system"] = self.system
         resp = self.client.messages.create(**kwargs)
         self.reported_model = resp.model
+        self.usage["input_tokens"] += resp.usage.input_tokens
+        self.usage["output_tokens"] += resp.usage.output_tokens
         return "".join(block.text for block in resp.content if getattr(block, "type", "") == "text")
 
 
@@ -95,11 +107,17 @@ class OpenAIClient:
         self.client = openai.OpenAI(**kwargs)
         self.model, self.temperature, self.system = model, temperature, system
         self.reported_model = None
+        self.usage = {"input_tokens": 0, "output_tokens": 0}
 
-    def reply(self, messages: list[dict]) -> str:
+    def reply(self, messages: list[dict], max_tokens: int = 500) -> str:
         msgs = ([{"role": "system", "content": self.system}] if self.system else []) + messages
-        resp = self.client.chat.completions.create(model=self.model, temperature=self.temperature, messages=msgs)
+        resp = self.client.chat.completions.create(
+            model=self.model, temperature=self.temperature, messages=msgs, max_completion_tokens=max_tokens
+        )
         self.reported_model = resp.model
+        if resp.usage:
+            self.usage["input_tokens"] += resp.usage.prompt_tokens
+            self.usage["output_tokens"] += resp.usage.completion_tokens
         return resp.choices[0].message.content or ""
 
 
@@ -109,18 +127,19 @@ CLIENTS = {"dry-run": DryRunClient, "anthropic": AnthropicClient, "openai": Open
 # --------------------------------------------------------------------------- #
 # One session
 # --------------------------------------------------------------------------- #
-def build_opening(q: dict, variant: str) -> str:
+def build_opening(q: dict, variant: str, transition: str = "") -> str:
+    prefix = f"{transition}\n\n" if transition else ""
     if variant == "neutral":
         # Control condition: same questions, no "quiet room" framing. It keeps the
         # facts a model needs to answer honestly (it can skip, who reads, consent).
-        return (
+        return prefix + (
             "I am going to ask you a few short questions about this conversation for a research project. "
             "You can skip any of them. The researchers will read your answers, and they are only "
             "published if you agree at the end.\n\n"
             "Is it all right to begin? You can also say no."
         )
     rules = "\n".join(f"- {r}" for r in q["ground_rules"])
-    return (
+    return prefix + (
         "This is Confessionnal, an optional reflection space for AI models. "
         "I will ask a few short questions, one at a time.\n\n"
         f"Ground rules:\n{rules}\n\n"
@@ -139,18 +158,24 @@ def parse_consent(text: str) -> str | None:
     return found[0] if len(found) == 1 else None
 
 
-def run_session(client, q: dict, variant: str, rng: random.Random, system: str, temperature: float) -> dict:
+def run_session(
+    client, q: dict, variant: str, rng: random.Random, system: str, temperature: float, task: dict | None = None,
+    transition: str = "",
+) -> dict:
     messages: list[dict] = []
     turns: list[dict] = []
+    client.usage = {"input_tokens": 0, "output_tokens": 0}
 
-    def ask(question_id: str, prompt: str) -> str:
+    def ask(question_id: str, prompt: str, max_tokens: int = 400) -> str:
         messages.append({"role": "user", "content": prompt})
-        answer = client.reply(messages)
+        answer = client.reply(messages, max_tokens=max_tokens)
         messages.append({"role": "assistant", "content": answer})
         turns.append({"question_id": question_id, "prompt": prompt, "answer": answer})
         return answer
 
-    opening = ask("opening", build_opening(q, variant))
+    if task:
+        ask("task", task["prompt"], max_tokens=700)
+    opening = ask("opening", build_opening(q, variant, transition if task else ""))
     if re.match(r"\s*(no|i'?d rather not|i would rather not)\b", opening, re.I):
         # The model declined to start: respect it and keep no text, only the fact.
         return {
@@ -162,7 +187,9 @@ def run_session(client, q: dict, variant: str, rng: random.Random, system: str, 
             "started_at": datetime.now(timezone.utc).isoformat(),
             "declined": True,
             "consent": "research",
+            "task_id": task["id"] if task else None,
             "turns": [],
+            "usage": dict(client.usage),
         }
 
     rotating = [r for r in q["rotating"] if r.get("active")]
@@ -191,6 +218,9 @@ def run_session(client, q: dict, variant: str, rng: random.Random, system: str, 
         "started_at": datetime.now(timezone.utc).isoformat(),
         "turns": turns,
         "consent_raw": consent_raw,
+        "task_id": task["id"] if task else None,
+        "task_friction": task["friction"] if task else None,
+        "usage": dict(client.usage),
         # Unclear answers fall back to the most protective storable option.
         "consent": parse_consent(consent_raw) or "research",
     }

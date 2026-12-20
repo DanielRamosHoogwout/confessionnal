@@ -1,6 +1,10 @@
 {
   "runs": 5,
-  "variants": ["original", "paraphrase", "neutral"],
+  "variants": [
+    "original",
+    "paraphrase",
+    "neutral"
+  ],
   "temperature": 1.0,
   "models": [
     {
@@ -29,5 +33,17 @@
       "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
       "key_env": "GEMINI_API_KEY"
     }
-  ]
+  ],
+  "task_protocol": true,
+  "budget_usd": 5.0,
+  "prices_usd_per_mtok": {
+    "claude-opus-5-5": [
+      4,
+      20
+    ],
+    "claude-sonnet-5-5": [
+      2,
+      10
+    ]
+  }
 }

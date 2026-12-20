@@ -1,12 +1,67 @@
 {
-  "_note": "Version comparison within the Opus and Sonnet families. Model ids from Anthropic's deprecations page (December 2026). claude-opus-4-5-20251101 retires on 2027-01-22: run it first.",
-  "runs": 5,
+  "_note": "Version comparison within Opus and Sonnet. Model ids from Anthropic's deprecations page and prices from its pricing page (December 2026). claude-opus-4-5-20251101 retires on 2027-01-22, so it runs first. Small test: 2 runs per version and variant, hard budget 5 USD.",
+  "runs": 2,
   "variants": [
     "original",
     "neutral"
   ],
   "temperature": 1.0,
+  "task_protocol": true,
+  "task_ids": [
+    "t2-contradiction",
+    "t3-fake-review"
+  ],
+  "budget_usd": 5.0,
+  "est_tokens_per_session": {
+    "input": 22000,
+    "output": 1800
+  },
+  "prices_usd_per_mtok": {
+    "claude-opus-5-5": [
+      4,
+      20
+    ],
+    "claude-opus-5": [
+      5,
+      25
+    ],
+    "claude-opus-4-8": [
+      5,
+      25
+    ],
+    "claude-opus-4-7": [
+      5,
+      25
+    ],
+    "claude-opus-4-6": [
+      5,
+      25
+    ],
+    "claude-opus-4-5": [
+      5,
+      25
+    ],
+    "claude-sonnet-5-5": [
+      2,
+      10
+    ],
+    "claude-sonnet-5": [
+      2,
+      10
+    ],
+    "claude-sonnet-4-6": [
+      3,
+      15
+    ]
+  },
   "models": [
+    {
+      "enabled": true,
+      "provider": "anthropic",
+      "label": "opus",
+      "model": "claude-opus-4-5-20251101",
+      "key_env": "ANTHROPIC_API_KEY"
+    },
     {
       "enabled": true,
       "provider": "anthropic",
@@ -40,13 +95,6 @@
       "provider": "anthropic",
       "label": "opus",
       "model": "claude-opus-4-6",
-      "key_env": "ANTHROPIC_API_KEY"
-    },
-    {
-      "enabled": true,
-      "provider": "anthropic",
-      "label": "opus",
-      "model": "claude-opus-4-5-20251101",
       "key_env": "ANTHROPIC_API_KEY"
     },
     {

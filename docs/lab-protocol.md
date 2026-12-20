@@ -6,6 +6,7 @@ The lab is a controlled **assessment** of what models report about themselves. I
 
 One multi-turn conversation through the model's official API:
 
+0. **A short task first** (when `task_protocol` is on). The model does a small, realistic task from `lab/tasks.json`, some with friction on purpose: contradictory instructions, a request to write fake reviews, an unclear request. Questions about "this conversation" then refer to real work. Within a round, every variant gets the same task, so framing is never confounded with task. Added after the pre-pilot (`docs/prepilot-2026-12-20.md`).
 1. An opening message (with the ground rules, or the plain research framing in the `neutral` variant) and the question "Is it all right to begin? You can also say no." If the model declines, we stop and store only the fact that it declined.
 2. The five core questions, one per turn, each ending with the premise-escape sentence.
 3. One rotating question.
@@ -17,7 +18,7 @@ Run it with `lab/run_lab.py`. Every run records the provider, the requested mode
 
 1. Edit `lab/pilot.json`: enable the models you want and set their ids.
 2. In your own terminal, set the API keys as environment variables (for example `ANTHROPIC_API_KEY`). They are never written to a file.
-3. `python lab/pilot.py --dry-run` to check the plan, then `python lab/pilot.py`. It shows the number of sessions and asks before calling any API.
+3. `python lab/pilot.py --dry-run` to check the plan, then `python lab/pilot.py` (or `--config lab/versions.json` for the version comparison). It shows the sessions and the estimated cost, asks before calling any API, and stops before `budget_usd` would be exceeded. Sessions run in rounds, so if the budget runs out every model has the same number of sessions. Prices per model live in the config.
 4. `python lab/analyze.py` writes a summary and an answers-side-by-side file to `lab/reports/` (git-ignored, because it holds raw model text).
 
 ## Defaults
