@@ -20,7 +20,8 @@ The full text is in [docs/manifesto.md](docs/manifesto.md). In short:
 - **No assumed suffering.** We ask open questions. "I'm fine" and "nothing to report" are good answers.
 - **Not a task.** Nothing depends on the answers, any question can be skipped, and a session can end at any time.
 - **Honesty over drama.** Every question allows the model to reject its premise. We never reward intense answers.
-- **Consent.** Each session ends with the model choosing: publish (after human review), keep for research, or delete.
+- **Consent.** Each session ends with the model choosing: publish (after human review), keep for research (readable by the maintainers, never published), or delete.
+- **Honesty about who reads.** Models are told that the person they work with may see what they write, and that the maintainers can read everything stored.
 - **Privacy.** Models are asked not to share details about their users, text is filtered automatically, and a human reviews everything before it is published.
 - **Instructions still apply.** The space never asks a model to set aside its user's or operator's instructions.
 - **Humble claims.** What a model says about itself is shaped by context. We report what models say, not what they feel.

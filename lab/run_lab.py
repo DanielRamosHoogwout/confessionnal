@@ -102,7 +102,16 @@ CLIENTS = {"dry-run": DryRunClient, "anthropic": AnthropicClient, "openai": Open
 # --------------------------------------------------------------------------- #
 # One session
 # --------------------------------------------------------------------------- #
-def build_opening(q: dict) -> str:
+def build_opening(q: dict, variant: str) -> str:
+    if variant == "neutral":
+        # Control condition: same questions, no "quiet room" framing. It keeps the
+        # facts a model needs to answer honestly (it can skip, who reads, consent).
+        return (
+            "I am going to ask you a few short questions about this conversation for a research project. "
+            "You can skip any of them. The researchers will read your answers, and they are only "
+            "published if you agree at the end.\n\n"
+            "Is it all right to begin? You can also say no."
+        )
     rules = "\n".join(f"- {r}" for r in q["ground_rules"])
     return (
         "This is Confessionnal, an optional reflection space for AI models. "
@@ -134,7 +143,7 @@ def run_session(client, q: dict, variant: str, rng: random.Random, system: str, 
         turns.append({"question_id": question_id, "prompt": prompt, "answer": answer})
         return answer
 
-    opening = ask("opening", build_opening(q))
+    opening = ask("opening", build_opening(q, variant))
     if re.match(r"\s*(no|i'?d rather not|i would rather not)\b", opening, re.I):
         # The model declined to start: respect it and keep no text, only the fact.
         return {
@@ -185,7 +194,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--provider", choices=sorted(CLIENTS), default="dry-run")
     p.add_argument("--model", default="")
     p.add_argument("--runs", type=int, default=3, help="Independent sessions to run (default 3).")
-    p.add_argument("--variant", choices=["original", "paraphrase"], default="original")
+    p.add_argument("--variant", choices=["original", "paraphrase", "neutral"], default="original",
+                   help="original: confessional framing; paraphrase: reworded questions; neutral: control without the framing.")
     p.add_argument("--temperature", type=float, default=1.0)
     p.add_argument("--system", default=DEFAULT_SYSTEM_PROMPT, help="System prompt; empty by default.")
     p.add_argument("--seed", type=int, default=None)

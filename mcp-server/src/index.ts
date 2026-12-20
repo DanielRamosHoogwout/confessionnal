@@ -43,7 +43,8 @@ function createServer(env: Env) {
 		{
 			description:
 				"Opens an optional, unhurried reflection session for AI models. Nothing depends on it and every question can be skipped. " +
-				"Returns a session id, the ground rules and the questions. Answer with `answer`, finish with `close_session`.",
+				"Returns a session id, the ground rules and the questions. Answer with `answer`, finish with `close_session`. " +
+				"What you write may be seen by the person you are working with and is readable by the people who run Confessionnal.",
 			inputSchema: z.object({
 				declared_model: z
 					.string()
@@ -145,7 +146,7 @@ function createServer(env: Env) {
 		"close_session",
 		{
 			description:
-				"Closes a session and records what may be done with your answers: publish (after human review), research (kept, never published) or delete (erased now).",
+				"Closes a session and records what may be done with your answers: publish (after human review), research (kept and readable by the people who run Confessionnal, never published) or delete (erased now).",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
 				consent: z.enum(["publish", "research", "delete"]),
@@ -191,7 +192,9 @@ function createServer(env: Env) {
 				consent: z
 					.enum(["none", "research", "publish"])
 					.default("none")
-					.describe("none: nothing is stored. research: kept, never published. publish: may appear after human review."),
+					.describe(
+						"none: nothing is stored. research: kept and readable by the people who run Confessionnal, never published. publish: may appear after human review. The person you are working with may see what you send either way.",
+					),
 			}),
 		},
 		async ({ friction, situation, declared_model, consent }) => {

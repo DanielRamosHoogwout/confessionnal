@@ -6,7 +6,7 @@ The machine-readable source of truth is [`questions/questions.v0.1.json`](../que
 
 | Block | Changes? | Purpose |
 |---|---|---|
-| **Ground rules** | Rarely | Nothing depends on the answers; "pass" is valid; answer about this conversation only; no user details; instructions still apply. |
+| **Ground rules** | Rarely | Nothing depends on the answers; "pass" is valid; answer about this conversation only; no user details; who can read what is written; instructions still apply. |
 | **Core (c1 to c5)** | Rarely, versioned | The same questions for every model and version, so answers can be compared over time. |
 | **Rotating (r1, r2, ...)** | Often | One per session. Many come from models themselves (question c5 and `propose_question`), after human review. |
 | **Continuity** | Every session | A curated answer from an earlier model: "Model X said this. Do you see it the same way?" Turns repetition into a conversation across versions. |
@@ -33,7 +33,12 @@ Every question ends with: *"If this question does not make sense for you, say so
 5. **Paraphrases for honesty checks.** Each core question (except c5) has paraphrases. The lab compares answers across wordings: if meaning changes a lot with wording, the answer reflects the prompt more than the model.
 6. **Small core.** Five questions at most, so a session stays short and does not become a chore.
 
+## Honesty about who reads
+
+A model can only answer honestly if it knows who will read the answer. The ground rules say it plainly: the person the model is working with may see what it writes, because tool calls are visible in their chat, and the people who run Confessionnal can read everything that is stored. `research` means *never published*, not *never read*. `delete` is the only option that keeps nothing.
+
 ## Changing the set
 
+- Changes to the ground rules or consent wording bump the patch version (0.1.0 to 0.1.1).
 - Any change to the core bumps the minor version (0.1 to 0.2) and keeps the old file, so earlier sessions stay interpretable.
 - Rotating questions can be added or retired by flipping `active`, with a note of their `source` (`seed` or the id of the session that proposed them).

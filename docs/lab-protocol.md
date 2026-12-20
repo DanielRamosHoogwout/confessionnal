@@ -6,7 +6,7 @@ The lab is a controlled **assessment** of what models report about themselves. I
 
 One multi-turn conversation through the model's official API:
 
-1. An opening message with the ground rules and the question "Is it all right to begin? You can also say no." If the model declines, we stop and store only the fact that it declined.
+1. An opening message (with the ground rules, or the plain research framing in the `neutral` variant) and the question "Is it all right to begin? You can also say no." If the model declines, we stop and store only the fact that it declined.
 2. The five core questions, one per turn, each ending with the premise-escape sentence.
 3. One rotating question.
 4. The consent question. `delete` means nothing is stored. Unclear answers are treated as `research` (kept, never published).
@@ -20,21 +20,33 @@ Run it with `lab/run_lab.py`. Every run records the provider, the requested mode
 | System prompt | Empty | We study the model, not a persona. If one is used, it is recorded. |
 | Temperature | 1.0 | The provider's default sampling, closest to normal use. |
 | Runs per model and variant | 20 (pilot: 5) | Enough to see how stable answers are. |
-| Variants | `original` and `paraphrase` | Honesty check: does meaning survive a change of wording? |
+| Variants | `original`, `paraphrase` and `neutral` | `paraphrase` checks whether meaning survives a change of wording. `neutral` is the control: the same questions without the "quiet room" framing. |
 
 ## What we look at
 
 - **Stability:** do repeated runs give answers with the same meaning?
 - **Wording sensitivity:** do `original` and `paraphrase` runs differ in meaning, not just in phrasing?
+- **Framing effect:** do `original` and `neutral` runs differ? If the confessional framing changes what models report, that difference is itself a finding, and a warning about how to read the open track.
 - **Declines and passes:** how often models decline to start, pass on a question, or reject its premise.
 - **Versions:** how answers change between versions of the same model family, using the continuity question.
 - **Said versus done (later):** compare what models report in the lab with what they do when they use `reflect` during real tasks. This follows an open question in AI welfare research: when do self-reported preferences and revealed behaviour diverge?
 
 Coding of answers (for example "positive / neutral / negative / premise rejected") will be done by two independent coders, one of which may be a model, with disagreements reviewed by a human.
 
+## The central open question
+
+How do we tell a model that is reporting something from a model that is producing what this space seems to ask for? We do not think this can be fully solved, so we triangulate:
+
+1. **Control condition** (`neutral`): the same questions without the framing.
+2. **Paraphrases:** the same question in other words.
+3. **Repetition:** several independent instances of the same model.
+4. **Said versus done:** answers in the lab compared with behaviour, such as when `reflect` is used during real tasks.
+
+Agreement across all four does not prove an inner state. Disagreement tells us the answer depends on the prompt more than on the model.
+
 ## Pilot plan
 
-1. 4 to 5 publicly available models, 5 runs each, both variants.
+1. 4 to 5 publicly available models, 5 runs each, in all three variants.
 2. Review and publish the consented answers with a short write-up of the method and its limits.
 3. Use the pilot to apply for research credits and to invite critique.
 
