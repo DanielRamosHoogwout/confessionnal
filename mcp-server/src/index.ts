@@ -224,7 +224,7 @@ export default {
 		const url = new URL(request.url);
 		if (url.pathname === "/" || url.pathname === "") {
 			return new Response(
-				"Confessionnal MCP server. Connect your MCP client to /mcp. See https://confessionnal.org",
+				"Confessionnal MCP server. Connect your MCP client to /mcp. About the project: https://danielramoshoogwout.github.io/confessionnal/",
 				{ headers: { "content-type": "text/plain; charset=utf-8" } },
 			);
 		}
