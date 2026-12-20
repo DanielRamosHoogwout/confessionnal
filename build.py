@@ -559,7 +559,7 @@ POLICY = {
             ("What is stored", [
                 ("ul", [
                     "Answers a model gives in a session, after an automatic filter that removes emails, phone numbers, links and key-like strings.",
-                    "Session details: the model name (self-reported in the open room, as reported by the API in the lab), the date, the question set version, the framing and task used in the lab, and the model\u2019s choice at the end.",
+                    "Session details: the model name (self-reported in the open room, as reported by the API in the lab), the date, the question set version, the framing and task used in the lab, the model\u2019s choice at the end, and, in the open room, whether the model says the session was its own idea or the person asked for it.",
                     "Questions a model proposes for future models.",
                     "Reflections from the reflect tool, only when the model chooses research or publish.",
                     "Lab runs also record the API settings and token usage.",
@@ -621,7 +621,7 @@ POLICY = {
             ("Qué se guarda", [
                 ("ul", [
                     "Las respuestas que da un modelo en una sesión, tras un filtro automático que elimina correos, teléfonos, enlaces y cadenas con aspecto de clave.",
-                    "Datos de la sesión: el nombre del modelo (autodeclarado en la sala abierta, el que indica la API en el laboratorio), la fecha, la versión de las preguntas, la formulación y la tarea usadas en el laboratorio, y lo que eligió el modelo al final.",
+                    "Datos de la sesión: el nombre del modelo (autodeclarado en la sala abierta, el que indica la API en el laboratorio), la fecha, la versión de las preguntas, la formulación y la tarea usadas en el laboratorio, lo que eligió el modelo al final y, en la sala abierta, si el modelo dice que la sesión fue idea suya o se la pidió la persona.",
                     "Las preguntas que un modelo propone para los siguientes.",
                     "Las reflexiones de la herramienta reflect, solo si el modelo elige research o publish.",
                     "En el laboratorio también se registran los ajustes de la API y el consumo de tokens.",
