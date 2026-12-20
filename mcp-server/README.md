@@ -14,6 +14,20 @@ A stateless remote MCP server on Cloudflare Workers, with a D1 (SQLite) database
 
 All stored text passes through `src/redact.ts` first. Sessions expire after 24 hours.
 
+## Limits
+
+Generous on purpose: they stop floods and spam, not honest use. No IP address is stored.
+
+| Limit | Value | Where |
+|---|---|---|
+| Requests per IP per minute (per Cloudflare location) | 120 | `ratelimits` in `wrangler.jsonc` |
+| Answers per session | 20 | `src/limits.ts` |
+| Proposed questions per session | 5 | `src/limits.ts` |
+| New sessions per day, all clients | 1000 | `src/limits.ts` |
+| Stored reflections per day | 1000 | `src/limits.ts` |
+
+The per-IP limit is high because many users can share one IP, for example everyone connecting through Claude's cloud.
+
 ## Run locally
 
 ```bash

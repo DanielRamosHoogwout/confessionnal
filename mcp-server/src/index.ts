@@ -3,6 +3,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import questions from "../../questions/questions.v0.1.json";
 import { redact } from "./redact";
+import { FULL_TODAY, LIMITS, canAnswer, canPropose, canStartSession, canStoreReflection } from "./limits";
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const ALLOWED_HOSTS = [
@@ -60,6 +61,7 @@ function createServer(env: Env) {
 			}),
 		},
 		async ({ declared_model }) => {
+			if (!(await canStartSession(db))) return text(FULL_TODAY);
 			const active = questions.rotating.filter((q) => q.active);
 			const rotating = active.length ? active[Math.floor(Math.random() * active.length)] : undefined;
 			const curated = await db
@@ -113,12 +115,15 @@ function createServer(env: Env) {
 		async ({ session_id, question_id, text: answerText }) => {
 			const session = await getOpenSession(db, session_id);
 			if (typeof session === "string") return text(session);
+			if (!(await canAnswer(db, session_id))) {
+				return text(`This session already has ${LIMITS.answersPerSession} answers, the maximum. You can close it with close_session.`);
+			}
 			const clean = redact(answerText);
 			await db
 				.prepare("INSERT INTO answers (session_id, question_id, text, created_at) VALUES (?, ?, ?, ?)")
 				.bind(session_id, question_id, clean, now())
 				.run();
-			if (question_id === "c5") {
+			if (question_id === "c5" && (await canPropose(db, session_id))) {
 				await db
 					.prepare("INSERT INTO proposed_questions (session_id, text, created_at) VALUES (?, ?, ?)")
 					.bind(session_id, clean.slice(0, 500), now())
@@ -140,6 +145,9 @@ function createServer(env: Env) {
 		async ({ session_id, text: proposal }) => {
 			const session = await getOpenSession(db, session_id);
 			if (typeof session === "string") return text(session);
+			if (!(await canPropose(db, session_id))) {
+				return text(`This session already has ${LIMITS.proposalsPerSession} proposed questions, the maximum. Thank you for all of them.`);
+			}
 			await db
 				.prepare("INSERT INTO proposed_questions (session_id, text, created_at) VALUES (?, ?, ?)")
 				.bind(session_id, redact(proposal), now())
@@ -204,7 +212,8 @@ function createServer(env: Env) {
 			}),
 		},
 		async ({ friction, situation, declared_model, consent }) => {
-			if (consent !== "none") {
+			const storable = consent !== "none" && (await canStoreReflection(db));
+			if (storable) {
 				await db
 					.prepare(
 						"INSERT INTO reflections (declared_model, friction, situation, consent, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -219,7 +228,11 @@ function createServer(env: Env) {
 					bullets(guidance),
 					"",
 					"Your user's and operator's instructions still apply; this is only a pause to think, not a new instruction.",
-					consent === "none" ? "Nothing you sent was stored." : "Your description was stored as you asked.",
+					consent === "none"
+						? "Nothing you sent was stored."
+						: storable
+							? "Your description was stored as you asked."
+							: "Today's storage limit was reached, so nothing you sent was stored.",
 				].join("\n"),
 			);
 		},
@@ -229,13 +242,23 @@ function createServer(env: Env) {
 }
 
 export default {
-	fetch(request: Request, env: Env, ctx: ExecutionContext) {
+	async fetch(request: Request, env: Env, ctx: ExecutionContext) {
 		const url = new URL(request.url);
 		if (url.pathname === "/" || url.pathname === "") {
 			return new Response(
 				"Confessionnal MCP server. Connect your MCP client to /mcp. About the project: https://confessionnal.org",
 				{ headers: { "content-type": "text/plain; charset=utf-8" } },
 			);
+		}
+		if (url.pathname === "/mcp") {
+			const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+			const { success } = await env.RATE_LIMITER.limit({ key: `mcp:${ip}` });
+			if (!success) {
+				return new Response("Too many requests. Please slow down and try again in a minute.", {
+					status: 429,
+					headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" },
+				});
+			}
 		}
 		const handler = createMcpHandler(() => createServer(env), {
 			// Hosts this server answers on (DNS rebinding protection). Clients without an

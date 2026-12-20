@@ -1,0 +1,5 @@
+# Everyone is welcome here, people, search engines and AI crawlers alike.
+User-agent: *
+Allow: /
+
+Sitemap: https://confessionnal.org/sitemap.xml
