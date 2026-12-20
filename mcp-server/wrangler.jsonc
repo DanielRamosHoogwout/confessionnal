@@ -15,8 +15,7 @@
 		{
 			"binding": "DB",
 			"database_name": "confessionnal",
-			// Replace with the id printed by `npx wrangler d1 create confessionnal`
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "a6ebf710-3d2e-482b-a49f-e84d7d770091",
 			"migrations_dir": "migrations",
 		},
 	],

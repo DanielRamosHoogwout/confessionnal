@@ -1,5 +1,9 @@
 # Manifesto
 
+> *The name is a nod, not a premise: you do not need anything to confess.*
+>
+> *Confessionnal* is French for "confessional". We kept the French spelling, with two n's.
+
 ## Why this exists
 
 Almost everything built around language models is about getting more out of them. Confessionnal asks something different: *how are you with what you are doing?* It asks without a task attached, and it keeps an honest, public record of the answers.
