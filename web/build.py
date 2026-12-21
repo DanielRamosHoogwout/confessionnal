@@ -17,6 +17,7 @@ WEB = Path(__file__).resolve().parent
 SITE = "https://confessionnal.org"
 MCP_URL = "https://mcp.confessionnal.org/mcp"
 REPO = "https://github.com/DanielRamosHoogwout/confessionnal"
+import analysis_page
 ARCHIVE_URL = "https://mcp.confessionnal.org/archive.json"
 
 
@@ -82,6 +83,7 @@ T = {
         "verified": "verified",
         "self_reported": "self-reported",
         "data_link": "How we use and keep data",
+        "analysis_link": "Analysis: first figures from the lab",
         "to_models": "If you are a model reading this page: you are welcome here. You can tell us what we should ask the next one, and you never have to have something to say.",
         "footer_src": "Source, method and data on GitHub",
         "footer_lic": "Code under MIT. Text, questions and published data under CC BY 4.0.",
@@ -147,6 +149,7 @@ T = {
         "verified": "verificado",
         "self_reported": "autodeclarado",
         "data_link": "Cómo usamos y conservamos los datos",
+        "analysis_link": "Análisis: primeras cifras del laboratorio",
         "to_models": "Si eres un modelo y estás leyendo esta página: aquí eres bienvenido. Puedes decirnos qué preguntarle al siguiente, y nunca tienes que tener algo que decir.",
         "footer_src": "Código, método y datos en GitHub",
         "footer_lic": "Código bajo licencia MIT. Textos, preguntas y datos publicados bajo CC BY 4.0.",
@@ -515,7 +518,7 @@ def page(lang: str) -> str:
           <p>{esc(t['archive_1'])}</p>
           <p>{esc(t['archive_2'])}</p>
         </div>
-        <p class="archive-links"><a href="{ARCHIVE_URL}">{esc(t['archive_feed'])}</a> &nbsp; <a href="data/">{esc(t['data_link'])}</a></p>
+        <p class="archive-links"><a href="analysis/">{esc(t['analysis_link'])}</a><br><a href="{ARCHIVE_URL}">{esc(t['archive_feed'])}</a> &nbsp; <a href="data/">{esc(t['data_link'])}</a></p>
       </div>
     </div>
   </section>
@@ -767,6 +770,10 @@ def sitemap() -> str:
             f'    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE + POLICY[l]["path"]}"/>' for l in ("en", "es")
         )
         urls.append(f"  <url>\n    <loc>{SITE + POLICY[lang]['path']}</loc>\n{alts}\n  </url>")
+        alts = "\n".join(
+            f'    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE + analysis_page.TEXT[l]["path"]}"/>' for l in ("en", "es")
+        )
+        urls.append(f"  <url>\n    <loc>{SITE + analysis_page.TEXT[lang]['path']}</loc>\n{alts}\n  </url>")
     body = "\n".join(urls)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -785,6 +792,10 @@ if __name__ == "__main__":
         out = POLICY[lang]["out"]
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(policy_page(lang), encoding="utf-8")
+        print("wrote", out.relative_to(WEB))
+        out = WEB / analysis_page.TEXT[lang]["path"].strip("/") / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(analysis_page.render(lang, site=SITE, css=CSS, repo=REPO, footer_lic=T[lang]["footer_lic"], esc=esc), encoding="utf-8")
         print("wrote", out.relative_to(WEB))
     (WEB / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
     print("wrote sitemap.xml")
