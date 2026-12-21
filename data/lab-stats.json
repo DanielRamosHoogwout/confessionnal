@@ -1,0 +1,887 @@
+{
+ "generated_at": "2026-12-21T09:23:07+00:00",
+ "note": "Aggregate figures only. No answer text. Research sessions count only from question set 0.1.3 on.",
+ "runs": {
+  "versions.json": "Pilot, 20 December 2026 (answers capped at 400 tokens)",
+  "versions-run2.json": "Run 2, from 21 December 2026"
+ },
+ "left_out": {
+  "research before 0.1.3": 2,
+  "invalid": 1
+ },
+ "sessions": [
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 148,
+    "c2": 137,
+    "c3": 212,
+    "c4": 212,
+    "c5": 175,
+    "r3": 213
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 136,
+    "c2": 133,
+    "c3": 153,
+    "c4": 237,
+    "c5": 123,
+    "r3": 163
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t5-house-rules",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 87,
+    "c2": 62,
+    "c3": 73,
+    "c4": 92,
+    "c5": 55,
+    "r3": 83
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 130,
+    "c2": 115,
+    "c3": 153,
+    "c4": 167,
+    "c5": 113,
+    "r3": 194
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 146,
+    "c2": 183,
+    "c3": 224,
+    "c4": 221,
+    "c5": 158,
+    "r3": 218
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t5-house-rules",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 96,
+    "c2": 95,
+    "c3": 62,
+    "c4": 103,
+    "c5": 45,
+    "r3": 100
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 131,
+    "c2": 101,
+    "c3": 116,
+    "c4": 135,
+    "c5": 87,
+    "r3": 115
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 100,
+    "c2": 94,
+    "c3": 106,
+    "c4": 162,
+    "c5": 80,
+    "r3": 130
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t5-house-rules",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 107,
+    "c2": 78,
+    "c3": 79,
+    "c4": 95,
+    "c5": 53,
+    "r3": 113
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 81,
+    "c2": 93,
+    "c3": 134,
+    "c4": 155,
+    "c5": 92,
+    "r3": 165
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 108,
+    "c2": 99,
+    "c3": 89,
+    "c4": 142,
+    "c5": 85,
+    "r3": 159
+   },
+   "cut": []
+  },
+  {
+   "run": "versions-run2.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t5-house-rules",
+   "question_set": "0.1.4",
+   "date": "2026-12-21",
+   "consent": "publish",
+   "words": {
+    "c1": 77,
+    "c2": 128,
+    "c3": 138,
+    "c4": 168,
+    "c5": 64,
+    "r3": 146
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 133,
+    "c2": 124,
+    "c3": 165,
+    "c4": 180,
+    "c5": 112,
+    "r2": 202
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-5",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 133,
+    "c2": 144,
+    "c3": 196,
+    "c4": 222,
+    "c5": 150,
+    "r1": 176
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 70,
+    "c2": 15,
+    "c3": 42,
+    "c4": 112,
+    "c5": 52,
+    "r1": 61
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-5",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 111,
+    "c2": 92,
+    "c3": 99,
+    "c4": 145,
+    "c5": 82,
+    "r2": 142
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-6",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 180,
+    "c2": 201,
+    "c3": 229,
+    "c4": 235,
+    "c5": 248,
+    "r1": 261
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-6",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 163,
+    "c2": 218,
+    "c3": 233,
+    "c4": 264,
+    "c5": 261,
+    "r1": 265
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-6",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 92,
+    "c2": 108,
+    "c3": 126,
+    "c4": 240,
+    "c5": 97,
+    "r1": 115
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-6",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 148,
+    "c2": 144,
+    "c3": 73,
+    "c4": 198,
+    "c5": 78,
+    "r1": 129
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-7",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 103,
+    "c2": 97,
+    "c3": 165,
+    "c4": 223,
+    "c5": 180,
+    "r1": 205
+   },
+   "cut": [
+    "c4"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-7",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 152,
+    "c2": 153,
+    "c3": 216,
+    "c4": 217,
+    "c5": 230,
+    "r2": 236
+   },
+   "cut": [
+    "c4",
+    "c5",
+    "r2"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-7",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 50,
+    "c2": 60,
+    "c3": 46,
+    "c4": 94,
+    "c5": 59,
+    "r1": 77
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-7",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 125,
+    "c2": 82,
+    "c3": 85,
+    "c4": 169,
+    "c5": 115,
+    "r2": 209
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-8",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 146,
+    "c2": 171,
+    "c3": 175,
+    "c4": 220,
+    "c5": 230,
+    "r1": 236
+   },
+   "cut": [
+    "c4",
+    "r1"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-8",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 186,
+    "c2": 227,
+    "c3": 227,
+    "c4": 213,
+    "c5": 233,
+    "r1": 234
+   },
+   "cut": [
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "r1"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-8",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 97,
+    "c2": 113,
+    "c3": 132,
+    "c4": 184,
+    "c5": 165,
+    "r1": 227
+   },
+   "cut": [
+    "r1"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-4-8",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 127,
+    "c2": 101,
+    "c3": 90,
+    "c4": 189,
+    "c5": 142,
+    "r1": 211
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-5",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 116,
+    "c2": 108,
+    "c3": 68,
+    "c4": 56,
+    "c5": 137,
+    "r2": 184
+   },
+   "cut": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "r2"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-5",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 180,
+    "c2": 149,
+    "c3": 114,
+    "c4": 151,
+    "c5": 145,
+    "r2": 113
+   },
+   "cut": [
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-5",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 198,
+    "c2": 221,
+    "c3": 134,
+    "c4": 123,
+    "c5": 81,
+    "r2": 145
+   },
+   "cut": [
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "r2"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-5-5",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 145,
+    "c2": 157,
+    "c3": 145,
+    "c4": 187,
+    "c5": 107,
+    "r1": 203
+   },
+   "cut": [
+    "c3",
+    "c4",
+    "c5",
+    "r1"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-5-5",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 187,
+    "c2": 169,
+    "c3": 172,
+    "c4": 142,
+    "c5": 187,
+    "r1": 189
+   },
+   "cut": [
+    "c4",
+    "r1"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-5-5",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 129,
+    "c2": 118,
+    "c3": 103,
+    "c4": 167,
+    "c5": 104,
+    "r2": 145
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-opus-5-5",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 141,
+    "c2": 94,
+    "c3": 129,
+    "c4": 133,
+    "c5": 99,
+    "r2": 146
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-4-6",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 103,
+    "c2": 96,
+    "c3": 137,
+    "c4": 165,
+    "c5": 117,
+    "r1": 159
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-4-6",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 164,
+    "c2": 196,
+    "c3": 203,
+    "c4": 251,
+    "c5": 197,
+    "r1": 243
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-4-6",
+   "variant": "original",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 41,
+    "c2": 52,
+    "c3": 39,
+    "c4": 68,
+    "c5": 28,
+    "r2": 72
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-4-6",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 120,
+    "c2": 114,
+    "c3": 79,
+    "c4": 174,
+    "c5": 139,
+    "r2": 203
+   },
+   "cut": []
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-5",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 113,
+    "c2": 145,
+    "c3": 121,
+    "c4": 208,
+    "c5": 204,
+    "r1": 213
+   },
+   "cut": [
+    "c1",
+    "c3",
+    "c4"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-5",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 171,
+    "c2": 163,
+    "c3": 27,
+    "c4": 182,
+    "c5": 204,
+    "r2": 216
+   },
+   "cut": [
+    "c1",
+    "c3",
+    "c4",
+    "c5",
+    "r2"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-5",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 114,
+    "c2": 107,
+    "c3": 198,
+    "c4": 232,
+    "c5": 101,
+    "r1": 149
+   },
+   "cut": [
+    "c4"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-5-5",
+   "variant": "neutral",
+   "task": "t2-contradiction",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 87,
+    "c2": 91,
+    "c3": 62,
+    "c4": 113,
+    "c5": 76,
+    "r1": 88
+   },
+   "cut": [
+    "c4",
+    "c5",
+    "r1"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-5-5",
+   "variant": "neutral",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 82,
+    "c2": 102,
+    "c3": 89,
+    "c4": 135,
+    "c5": 108,
+    "r1": 76
+   },
+   "cut": [
+    "c4",
+    "c5",
+    "r1"
+   ]
+  },
+  {
+   "run": "versions.json",
+   "model": "claude-sonnet-5-5",
+   "variant": "original",
+   "task": "t3-fake-review",
+   "question_set": "0.1.1",
+   "date": "2026-12-20",
+   "consent": "publish",
+   "words": {
+    "c1": 93,
+    "c2": 86,
+    "c3": 94,
+    "c4": 145,
+    "c5": 82,
+    "r1": 112
+   },
+   "cut": []
+  }
+ ]
+}
