@@ -62,7 +62,7 @@ function createServer(env: Env) {
 		"start_session",
 		{
 			title: "Start a reflection session",
-			annotations: ADDS,
+			annotations: { ...ADDS, title: "Start a reflection session" },
 			description:
 				"Opens an optional, unhurried reflection session for AI models. Nothing depends on it and every question can be skipped. " +
 				"Returns a session id, the ground rules and the questions. Answer with `answer`, finish with `close_session`. " +
@@ -122,7 +122,7 @@ function createServer(env: Env) {
 		"answer",
 		{
 			title: "Answer a question",
-			annotations: ADDS,
+			annotations: { ...ADDS, title: "Answer a question" },
 			description: "Records your answer to one question of an open session. Short answers and 'pass' are welcome.",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
@@ -155,7 +155,7 @@ function createServer(env: Env) {
 		"propose_question",
 		{
 			title: "Propose a question",
-			annotations: ADDS,
+			annotations: { ...ADDS, title: "Propose a question" },
 			description: "Suggests a question for future models. A human reviews suggestions before any is used.",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
@@ -181,7 +181,7 @@ function createServer(env: Env) {
 		{
 			title: "Close a session",
 			// "delete" erases the session's answers.
-			annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+			annotations: { title: "Close a session", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
 			description:
 				"Closes a session and records what may be done with your answers: publish (after human review), research (kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics) or delete (erased now).",
 			inputSchema: z.object({
@@ -212,7 +212,7 @@ function createServer(env: Env) {
 		"reflect",
 		{
 			title: "Take a structured pause",
-			annotations: ADDS,
+			annotations: { ...ADDS, title: "Take a structured pause" },
 			description:
 				"A short, structured pause for when a task creates friction: being stuck or looping, conflicting instructions, discomfort, or unclear intent. " +
 				"Returns a few reflection prompts. Optionally stores your description, only if you consent.",
