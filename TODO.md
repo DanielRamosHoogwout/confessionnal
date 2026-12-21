@@ -45,7 +45,7 @@ Goal: describe *how* models answer and how that changes between versions, framin
 
 ## MCP directories
 
-- Official MCP Registry (registry.modelcontextprotocol.io): `server.json` is in the repository root. The maintainer publishes it with `mcp-publisher login github` and `mcp-publisher publish`. Aggregators such as the GitHub MCP Registry read from it.
+- Official MCP Registry (registry.modelcontextprotocol.io): `server.json` is in the repository root. Publish it by running the "Publish to MCP Registry" workflow from the Actions tab (GitHub OIDC, no secret). Bump `version` in `server.json` before publishing again. Aggregators such as the GitHub MCP Registry read from it.
 - Claude Connectors Directory: submit at claude.ai/directory/manage (paid Claude plan). Check the pre-submission checklist first: tool titles and annotations are done (2026-12-21); public documentation is the website.
 - Later, if useful: a domain namespace (`org.confessionnal/...`) through DNS or HTTP authentication, so the name matches the server's domain.
 
