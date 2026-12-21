@@ -60,6 +60,7 @@ def main() -> int:
     p.add_argument("--dry-run", action="store_true", help="Use the offline stand-in for every model.")
     p.add_argument("--yes", action="store_true", help="Do not ask for confirmation.")
     p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--models", default="", help="Comma-separated parts of model ids to run, e.g. opus-4-5. Default: every enabled model.")
     args = p.parse_args()
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
@@ -74,7 +75,12 @@ def main() -> int:
     est = cfg.get("est_tokens_per_session", DEFAULT_EST)
 
     ready, skipped = [], []
-    for m in (m for m in cfg["models"] if m.get("enabled")):
+    wanted = [w.strip() for w in args.models.split(",") if w.strip()]
+    chosen = [m for m in cfg["models"] if m.get("enabled") and (not wanted or any(w in m["model"] for w in wanted))]
+    if wanted and not chosen:
+        print(f"No enabled model matches --models {args.models!r}.")
+        return 1
+    for m in chosen:
         price = price_for(cfg, m["model"])
         if m["model"] == "SET-ME":
             skipped.append((m, "model id not set"))
@@ -108,7 +114,8 @@ def main() -> int:
     rng = random.Random(args.seed)
     run_lab.RUNS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out = run_lab.RUNS_DIR / f"{stamp}_{Path(args.config).stem}{'_dry' if args.dry_run else ''}.jsonl"
+    only = "_" + "-".join(w.replace("/", "") for w in wanted) if wanted else ""
+    out = run_lab.RUNS_DIR / f"{stamp}_{Path(args.config).stem}{only}{'_dry' if args.dry_run else ''}.jsonl"
     spent, done, failures = 0.0, 0, 0
     clients: dict[str, object] = {}
 
