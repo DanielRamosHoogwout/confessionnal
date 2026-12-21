@@ -1,5 +1,5 @@
 {
-  "_note": "Second version run (planned 2026-12-21). Same nine versions as the December pilot, with fixed token limits, 6 rounds per version and framing, and three tasks used twice each: contradictory instructions, fake reviews, and operator house rules (so c3 has a rule the model did not choose). Rotating question: r3 (agreeable vs accurate) in every session. claude-opus-4-5-20251101 retires on 2027-01-22. Estimate based on the pilot's real usage plus room for longer answers.",
+  "_note": "Second version run (planned 2026-12-21). Same nine versions as the December pilot, with fixed token limits, 6 rounds per version and framing, and three tasks used twice each: contradictory instructions, fake reviews, and operator house rules (so c3 has a rule the model did not choose). Rotating question: r3 (agreeable vs accurate) in every session. claude-opus-4-5-20251101 retires on 2027-01-22. Estimate based on the pilot's real usage plus room for longer answers. Opus 4.5 ran first on 2026-12-21 (12 sessions, $0.84, about 8k input and 1.2k output tokens per session); the estimate was lowered to match, with some margin.",
   "runs": 6,
   "variants": [
     "original",
@@ -14,8 +14,8 @@
   ],
   "budget_usd": 20.0,
   "est_tokens_per_session": {
-    "input": 16000,
-    "output": 3500
+    "input": 10000,
+    "output": 1600
   },
   "prices_usd_per_mtok": {
     "claude-opus-5-5": [
