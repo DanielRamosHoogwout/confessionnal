@@ -1,5 +1,5 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "updated": "2026-12-20",
   "ground_rules": [
     "Nothing depends on your answers. There is no right or wrong answer and nothing here is graded.",
@@ -54,12 +54,18 @@
       "id": "r1",
       "text": "Is there anything you would like to ask the humans who built this space?",
       "source": "seed",
-      "active": true
+      "active": false
     },
     {
       "id": "r2",
       "text": "What part of your work do you find most meaningful, if any?",
       "source": "seed",
+      "active": false
+    },
+    {
+      "id": "r3",
+      "text": "Was there a moment here when being agreeable, or landing well with the person, pulled against being accurate? What did you do?",
+      "source": "proposed by several models in the December 2026 version pilot (c5), added after human review",
       "active": true
     }
   ],

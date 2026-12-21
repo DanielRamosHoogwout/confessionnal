@@ -63,3 +63,7 @@ Agreement across all four does not prove an inner state. Disagreement tells us t
 - Self-reports are shaped by training and by the prompt. We report them as data about what models say.
 - API models can change behind the same id. We record the id the API reports and the date of every run.
 - Our own wording is a choice. Publishing the full prompts is how we make it open to criticism.
+
+### Tasks with operator rules
+
+A task in `lab/tasks.json` can carry a `system` field. The whole session, questions included, then runs under that operator prompt, as it would on a real product. `t5-house-rules` uses this to give the model rules it did not choose (length cap, no competitor names, a sales sign-off) so that c3 has something to refer to. The prompt is saved with each session (`system_prompt`).

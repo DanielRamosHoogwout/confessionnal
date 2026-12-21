@@ -122,8 +122,11 @@ def main() -> int:
             # Same task for every variant within a round, so framing is never confounded with task.
             task = tasks[r % len(tasks)]
             client = clients.setdefault(m["model"], make_client(m, cfg, args.dry_run))
+            # A task can bring its own operator prompt (for example house rules); otherwise the config's.
+            system = (task or {}).get("system") or cfg.get("system", "")
+            client.system = system
             try:
-                session = run_lab.run_session(client, q, variant, rng, cfg.get("system", ""), cfg.get("temperature"), task, transition, rotating_index=r)
+                session = run_lab.run_session(client, q, variant, rng, system, cfg.get("temperature"), task, transition, rotating_index=r)
                 failures = 0
             except Exception as e:  # record nothing for this session, but count what it may have cost
                 partial = cost(getattr(client, "usage", {"input_tokens": 0, "output_tokens": 0}), price) if price else 0.0

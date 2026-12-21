@@ -34,3 +34,5 @@ No answer text is quoted here. Sessions that chose `publish` wait for human revi
 ## Next run
 
 Same nine versions with the fixed limits, plus a third task with an arbitrary rule, more rounds, and Opus 4.5 first: it retires on 2027-01-22.
+
+Configured in `lab/versions-run2.json` (2026-12-21): 6 rounds per version and framing (108 sessions), tasks t2, t3 and the new t5-house-rules twice each, and r3 (agreeable vs accurate) as the only rotating question. In t5 the operator rules stay in force for the whole session, including the questions, so t5 answers are expected to be shorter: compare them within t5, not across tasks.
