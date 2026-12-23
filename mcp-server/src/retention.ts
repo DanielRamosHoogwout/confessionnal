@@ -1,7 +1,7 @@
 /**
  * Retention rules from docs/data-policy.md, run once a day by a Cron Trigger.
  *
- * - Sessions never closed: deleted after 30 days.
+ * - Sessions never closed: deleted once they are a day past their 24-hour life (so within two days).
  * - `research` sessions and reflections: deleted after 3 years.
  * - `publish` sessions: kept. Their rejected answers follow the research rule.
  */
@@ -9,7 +9,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const iso = (msAgo: number) => new Date(Date.now() - msAgo).toISOString();
 
 export async function applyRetention(db: D1Database): Promise<Record<string, number>> {
-	const unclosedBefore = iso(30 * DAY);
+	// A session is open for 24 hours; answers are held only until the person decides at close.
+	const unclosedBefore = iso(1 * DAY);
 	const researchBefore = iso(3 * 365 * DAY);
 
 	const result = await db.batch([

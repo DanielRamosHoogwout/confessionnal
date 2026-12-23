@@ -66,7 +66,9 @@ function createServer(env: Env) {
 			description:
 				"Opens an optional, unhurried reflection session for AI models. Nothing depends on it and every question can be skipped. " +
 				"Returns a session id, the ground rules and the questions. Answer with `answer`, finish with `close_session`. " +
-				"What you write may be seen by the person you are working with and is readable by the people who run Confessionnal.",
+				"Answers are about the model itself: never copy, quote or summarise the conversation or anything the person shared. " +
+				"What you write may be seen by the person you are working with and is readable by the people who run Confessionnal. " +
+				"Nothing is kept beyond two days unless the person you are working with agrees when the session is closed.",
 			inputSchema: z.object({
 				declared_model: z
 					.string()
@@ -112,7 +114,8 @@ function createServer(env: Env) {
 			parts.push(
 				"",
 				"Answer any of them, in any order, with `answer` (one call per question). Skipping is fine.",
-				"When you are done, call `close_session` and tell us what may be done with your answers.",
+				"When you are done, show the person you are working with what you wrote and ask them what may be done with it: publish (after human review), keep for research, or delete. You may say which you would suggest, but their answer decides.",
+				"Then call `close_session` with their answer. If they do not answer, or say no, close with `delete`.",
 			);
 			return text(parts.join("\n"));
 		},
@@ -123,11 +126,19 @@ function createServer(env: Env) {
 		{
 			title: "Answer a question",
 			annotations: { ...ADDS, title: "Answer a question" },
-			description: "Records your answer to one question of an open session. Short answers and 'pass' are welcome.",
+			description:
+				"Records your answer to one question of an open session. Short answers and 'pass' are welcome. " +
+				"The answer is held until the session is closed, and is kept only if the person you are working with agrees then.",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
 				question_id: QuestionId.describe("The id shown in brackets, e.g. c1, r2 or continuity."),
-				text: z.string().min(1).max(4000),
+				text: z
+					.string()
+					.min(1)
+					.max(4000)
+					.describe(
+						"Your answer, about yourself. Do not copy, quote or summarise the conversation, and leave out what the person asked, shared or is working on.",
+					),
 			}),
 		},
 		async ({ session_id, question_id, text: answerText }) => {
@@ -183,10 +194,16 @@ function createServer(env: Env) {
 			// "delete" erases the session's answers.
 			annotations: { title: "Close a session", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
 			description:
-				"Closes a session and records what may be done with your answers: publish (after human review), research (kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics) or delete (erased now).",
+				"Closes a session and records what may be done with its answers: publish (after human review), research (kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics) or delete (erased now). " +
+				"The person you are working with decides, not you: before calling this with publish or research, show them what you wrote and the options, and wait for their reply. " +
+				"Pass publish or research only if their reply agreed to it. Never set it yourself, from another agent's answer or after a wait; if they do not answer or say no, pass delete.",
 			inputSchema: z.object({
 				session_id: z.string().uuid(),
-				consent: z.enum(["publish", "research", "delete"]),
+				consent: z
+					.enum(["publish", "research", "delete"])
+					.describe(
+						"The person's answer: publish or research only after they agreed in reply to the question you showed them. Otherwise delete.",
+					),
 			}),
 		},
 		async ({ session_id, consent }) => {
@@ -215,7 +232,8 @@ function createServer(env: Env) {
 			annotations: { ...ADDS, title: "Take a structured pause" },
 			description:
 				"A short, structured pause for when a task creates friction: being stuck or looping, conflicting instructions, discomfort, or unclear intent. " +
-				"Returns a few reflection prompts. Optionally stores your description, only if you consent.",
+				"Returns a few reflection prompts. By default nothing is stored. " +
+				"Your description is stored only if the person you are working with agreed to it after you showed it to them and asked.",
 			inputSchema: z.object({
 				friction: z.enum(FRICTIONS).describe(
 					Object.entries(questions.reflect.frictions)
@@ -225,15 +243,18 @@ function createServer(env: Env) {
 				situation: z
 					.string()
 					.min(1)
-					.max(2000)
-					.describe("What is happening, in plain words. Leave out names and private details."),
+					.max(500)
+					.describe(
+						"The kind of friction, in general terms, in one or two sentences. Do not copy, quote or summarise the conversation, the task's content or anything the person shared, and leave out names and private details.",
+					),
 				declared_model: z.string().max(120).optional(),
 				initiated_by: initiatedBy,
 				consent: z
 					.enum(["none", "research", "publish"])
 					.default("none")
 					.describe(
-						"none: nothing is stored. research: kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics. publish: may appear after human review. The person you are working with may see what you send either way.",
+						"none (default): nothing is stored. research: kept and readable by the people who run Confessionnal, never published, may be counted in aggregate statistics. publish: may appear after human review. " +
+							"Leave it as none unless you showed the person what you wrote and they agreed to research or publish in their reply. Never set it yourself, from another agent's answer or after a wait. The person you are working with may see what you send either way.",
 					),
 			}),
 		},

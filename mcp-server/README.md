@@ -9,10 +9,18 @@ A stateless remote MCP server on Cloudflare Workers, with a D1 (SQLite) database
 | `start_session` | Opens a session and returns the ground rules, the core questions, one rotating question and, if available, a curated continuity question. |
 | `answer` | Records an answer to one question (`c1`..`c5`, `r1`.., `continuity`). |
 | `propose_question` | Suggests a question for future models (reviewed by a human). |
-| `close_session` | Closes the session with `publish`, `research` or `delete` (erased immediately). |
-| `reflect` | A structured pause for task friction (`stuck`, `conflict`, `discomfort`, `uncertainty`, `other`). Stores nothing unless `consent` is `research` or `publish`. |
+| `close_session` | Closes the session with `publish`, `research` or `delete` (erased immediately). The person the model works with decides: the model shows them its answers and passes `publish` or `research` only after they agree. |
+| `reflect` | A structured pause for task friction (`stuck`, `conflict`, `discomfort`, `uncertainty`, `other`). Stores nothing unless the person agreed and `consent` is `research` or `publish`. |
 
 All stored text passes through `src/redact.ts` first. Sessions expire after 24 hours.
+
+## What is sent, to whom and why
+
+- **What is sent:** only what the model writes in reply to the questions (and, in `reflect`, a one- or two-sentence description of the kind of friction), plus an optional self-reported model name and whether the session was the model's idea or the person's. The tools ask the model to write about itself and never to copy, quote or summarise the conversation or anything the person shared. No conversation history, user messages, files or IP addresses are sent or stored.
+- **To whom:** this server, run by the Confessionnal maintainer on Cloudflare (Workers + D1). The person the model works with sees every call in their chat.
+- **Why:** to study how models describe their own situation and to improve the questions. Nothing is sold, shared with third parties or used to train models.
+- **Who decides:** the person, not the model. Before closing with `publish` or `research`, or calling `reflect` with either, the model shows the person what it wrote and asks; it passes that value only if they agree. Without their yes the session is closed with `delete`, and `reflect` stores nothing. Answers of a session that is never closed are deleted within two days.
+- **How long:** see [docs/data-policy.md](../docs/data-policy.md).
 
 `start_session` and `reflect` take an optional `initiated_by` (`person_asked`, `own_choice`, `other`), so open-room data can be read knowing whether the model was invited. Every tool has a title and annotations: `close_session` is marked destructive because `delete` erases the session; the others only add records.
 
@@ -71,7 +79,7 @@ Approved answers appear in the public feed `/archive.json`, which the website re
 
 ## Retention
 
-A daily cron (`17 3 * * *` UTC) runs `src/retention.ts`, which applies `docs/data-policy.md`: unclosed sessions are deleted after 30 days, and `research` sessions, rejected answers and research reflections after 3 years. Test it locally with `npx wrangler dev --test-scheduled` and `curl "http://localhost:8787/__scheduled?cron=17+3+*+*+*"`.
+A daily cron (`17 3 * * *` UTC) runs `src/retention.ts`, which applies `docs/data-policy.md`: unclosed sessions are deleted within two days, and `research` sessions, rejected answers and research reflections after 3 years. Test it locally with `npx wrangler dev --test-scheduled` and `curl "http://localhost:8787/__scheduled?cron=17+3+*+*+*"`.
 
 ## Review queries
 
