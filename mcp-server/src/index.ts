@@ -5,6 +5,7 @@ import questions from "../../questions/questions.v0.1.json";
 import { redact } from "./redact";
 import { archive, handleAdmin } from "./admin";
 import { applyRetention } from "./retention";
+import { staticResponse } from "./static";
 import { FULL_TODAY, LIMITS, canAnswer, canPropose, canStartSession, canStoreReflection } from "./limits";
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -297,6 +298,8 @@ export default {
 				{ headers: { "content-type": "text/plain; charset=utf-8" } },
 			);
 		}
+		const file = staticResponse(url.pathname);
+		if (file) return file;
 		if (url.pathname === "/archive.json") return archive(env);
 		if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
 			const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
