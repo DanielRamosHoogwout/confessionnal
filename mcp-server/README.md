@@ -14,6 +14,8 @@ A stateless remote MCP server on Cloudflare Workers, with a D1 (SQLite) database
 
 All stored text passes through `src/redact.ts` first. Sessions expire after 24 hours.
 
+The Worker also answers `/robots.txt` (keeps crawlers off `/mcp` and `/admin`) and `/favicon.ico` / `/favicon.svg` (the website's icon, from `src/static.ts`), which the Connectors Directory shows as the connector's icon.
+
 ## What is sent, to whom and why
 
 - **What is sent:** only what the model writes in reply to the questions (and, in `reflect`, a one- or two-sentence description of the kind of friction), plus an optional self-reported model name and whether the session was the model's idea or the person's. The tools ask the model to write about itself and never to copy, quote or summarise the conversation or anything the person shared. No conversation history, user messages, files or IP addresses are sent or stored.
